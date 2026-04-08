@@ -1,0 +1,143 @@
+import { getDatabase } from '../database/connection.js';
+
+export class AIService {
+  /**
+   * 生成临时访问 URL（带 Token）
+   */
+  static generateTempUrl(imagePath) {
+    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+    const token = Buffer.from(JSON.stringify({
+      path: imagePath,
+      expires: Date.now() + 3600000 // 1 小时过期
+    })).toString('base64');
+    return `${baseUrl}${imagePath}?temp_token=${token}`;
+  }
+
+  /**
+   * 构建 AI 识别的 Prompt
+   */
+  static buildPrompt() {
+    return `你是一个动漫手绘专家，请分析这张手绘作品图片，识别并返回以下 JSON 格式的结果：
+
+{
+  "work": "作品名称（如 One Piece, Naruto 等，如果是原创则填 Original）",
+  "characters": ["角色 1", "角色 2"],
+  "theme": "主题/风格标签（如 shonen, mecha, fantasy 等）",
+  "album_suggestion": "相册归类建议（基于作品名称）"
+}
+
+如果无法识别，请返回：
+{
+  "work": "Unknown",
+  "characters": [],
+  "theme": "uncategorized",
+  "album_suggestion": "Uncategorized"
+}
+
+只返回纯 JSON，不要任何其他文字。`;
+  }
+
+  /**
+   * 调用 AI API 进行图片识别
+   */
+  static async identifyImage(imageUrl) {
+    const apiKey = process.env.AI_API_KEY;
+    const apiEndpoint = process.env.AI_API_ENDPOINT || 'https://api.siliconflow.cn/v1';
+    const model = process.env.AI_MODEL || 'Qwen/Qwen2.5-VL-72B-Instruct';
+
+    const response = await fetch(`${apiEndpoint}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: this.buildPrompt() },
+              { type: 'image_url', image_url: { url: imageUrl } }
+            ]
+          }
+        ],
+        max_tokens: 500,
+        temperature: 0.1
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`AI API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices[0].message.content;
+
+    // 解析 JSON 响应
+    try {
+      // 移除可能的 markdown 代码块标记
+      const jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+      return JSON.parse(jsonStr);
+    } catch (e) {
+      throw new Error(`Failed to parse AI response: ${content}`);
+    }
+  }
+
+  /**
+   * 处理图片的 AI 识别结果并更新数据库
+   */
+  static async processImageAI(imageId, imageUrl) {
+    const db = getDatabase();
+
+    try {
+      // 更新状态为处理中
+      db.prepare('UPDATE images SET ai_status = ? WHERE id = ?').run('processing', imageId);
+
+      // 调用 AI 识别
+      const result = await this.identifyImage(imageUrl);
+
+      // 提取数据
+      const { work, characters, theme, album_suggestion } = result;
+
+      // 更新图片记录
+      db.prepare(`
+        UPDATE images
+        SET work = ?, character = ?, album = ?, ai_status = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run(work, characters.join(', '), album_suggestion, 'completed', imageId);
+
+      // 处理标签
+      const tags = [];
+      if (theme) tags.push({ name: theme, type: 'theme' });
+      if (album_suggestion) tags.push({ name: album_suggestion, type: 'album' });
+
+      for (const tagData of tags) {
+        // 插入或获取标签
+        const existingTag = db.prepare('SELECT id FROM tags WHERE name = ?').get(tagData.name);
+        let tagId;
+
+        if (existingTag) {
+          tagId = existingTag.id;
+        } else {
+          const result = db.prepare('INSERT INTO tags (name, type) VALUES (?, ?)').run(tagData.name, tagData.type);
+          tagId = result.lastInsertRowid;
+        }
+
+        // 关联图片与标签
+        db.prepare('INSERT OR IGNORE INTO image_tags (image_id, tag_id) VALUES (?, ?)').run(imageId, tagId);
+      }
+
+      return { success: true, result };
+    } catch (error) {
+      // 记录错误
+      db.prepare(`
+        UPDATE images
+        SET ai_status = ?, ai_error = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+      `).run('failed', error.message, imageId);
+
+      return { success: false, error: error.message };
+    }
+  }
+}
