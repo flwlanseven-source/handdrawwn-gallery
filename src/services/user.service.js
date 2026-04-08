@@ -43,6 +43,7 @@ export class UserService {
 
   static getUserById(userId) {
     const db = getDatabase();
-    return db.prepare('SELECT id, username, is_admin FROM users WHERE id = ?').get(userId);
+    const user = db.prepare('SELECT id, username, is_admin AS isAdmin FROM users WHERE id = ?').get(userId);
+    return user ? { ...user, isAdmin: !!user.isAdmin } : null;
   }
 }
