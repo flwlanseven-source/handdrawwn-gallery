@@ -7,6 +7,9 @@ import authRoutes from './routes/auth.routes.js';
 import imagesRoutes from './routes/images.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
+// AI 队列会自动启动后台处理循环
+import './services/image-ai-queue.js';
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // 初始化数据库
