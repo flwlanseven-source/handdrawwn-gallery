@@ -11,7 +11,10 @@ const UPLOADS_DIR = join(__dirname, '../../uploads');
 export class ImageService {
   static async processImage(originalPath, userId, metadata = {}) {
     const imageId = uuidv4();
-    const ext = originalPath.split('.').pop() || 'jpg';
+    // Get extension from original filename or default to jpg
+    const ext = metadata.originalName
+      ? metadata.originalName.split('.').pop() || 'jpg'
+      : 'jpg';
 
     // 生成文件路径
     const originalDest = join(UPLOADS_DIR, 'originals', `${imageId}.${ext}`);
