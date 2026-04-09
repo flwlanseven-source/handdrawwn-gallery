@@ -1,3 +1,6 @@
+// 加载环境变量
+import 'dotenv/config';
+
 import express from 'express';
 import cors from 'cors';
 import { dirname, join } from 'path';
