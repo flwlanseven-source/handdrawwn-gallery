@@ -4,8 +4,8 @@ import { AIService } from './ai.service.js';
 const aiQueue = [];
 let isProcessing = false;
 
-export function addToAIQueue(imageId, imageUrl) {
-  aiQueue.push({ imageId, imageUrl, addedAt: Date.now() });
+export function addToAIQueue(imageId, imagePath) {
+  aiQueue.push({ imageId, imagePath, addedAt: Date.now() });
 }
 
 export async function processAIQueue() {
@@ -18,7 +18,7 @@ export async function processAIQueue() {
   while (aiQueue.length > 0) {
     const job = aiQueue.shift();
     try {
-      await AIService.processImageAI(job.imageId, job.imageUrl);
+      await AIService.processImageAI(job.imageId, job.imagePath);
     } catch (error) {
       console.error(`AI processing failed for image ${job.imageId}:`, error);
     }

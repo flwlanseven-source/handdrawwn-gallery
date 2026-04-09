@@ -1,16 +1,27 @@
 import { getDatabase } from '../database/connection.js';
+import fs from 'fs/promises';
 
 export class AIService {
   /**
-   * 生成临时访问 URL（带 Token）
+   * 将图片文件转换为 Base64 编码
    */
-  static generateTempUrl(imagePath) {
-    const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
-    const token = Buffer.from(JSON.stringify({
-      path: imagePath,
-      expires: Date.now() + 3600000 // 1 小时过期
-    })).toString('base64');
-    return `${baseUrl}${imagePath}?temp_token=${token}`;
+  static async imageToBase64(imagePath) {
+    const fullPath = imagePath.startsWith('/') ? process.cwd() + imagePath : imagePath;
+    const imageData = await fs.readFile(fullPath);
+    const base64 = imageData.toString('base64');
+
+    // 确定 MIME 类型
+    const ext = imagePath.split('.').pop().toLowerCase();
+    const mimeTypes = {
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'gif': 'image/gif',
+      'webp': 'image/webp'
+    };
+    const mimeType = mimeTypes[ext] || 'image/jpeg';
+
+    return `data:${mimeType};base64,${base64}`;
   }
 
   /**
@@ -40,10 +51,13 @@ export class AIService {
   /**
    * 调用 AI API 进行图片识别
    */
-  static async identifyImage(imageUrl) {
+  static async identifyImage(imagePath) {
     const apiKey = process.env.AI_API_KEY;
-    const apiEndpoint = process.env.AI_API_ENDPOINT || 'https://api.siliconflow.cn/v1';
-    const model = process.env.AI_MODEL || 'Qwen/Qwen2.5-VL-72B-Instruct';
+    const apiEndpoint = process.env.AI_API_ENDPOINT || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+    const model = process.env.AI_MODEL || 'qwen-vl-max-latest';
+
+    // 将图片转换为 Base64
+    const base64Image = await this.imageToBase64(imagePath);
 
     const response = await fetch(`${apiEndpoint}/chat/completions`, {
       method: 'POST',
@@ -58,7 +72,7 @@ export class AIService {
             role: 'user',
             content: [
               { type: 'text', text: this.buildPrompt() },
-              { type: 'image_url', image_url: { url: imageUrl } }
+              { type: 'image_url', image_url: { url: base64Image } }
             ]
           }
         ],
@@ -68,7 +82,8 @@ export class AIService {
     });
 
     if (!response.ok) {
-      throw new Error(`AI API error: ${response.status}`);
+      const errorText = await response.text();
+      throw new Error(`AI API error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
@@ -87,15 +102,15 @@ export class AIService {
   /**
    * 处理图片的 AI 识别结果并更新数据库
    */
-  static async processImageAI(imageId, imageUrl) {
+  static async processImageAI(imageId, imagePath) {
     const db = getDatabase();
 
     try {
       // 更新状态为处理中
       db.prepare('UPDATE images SET ai_status = ? WHERE id = ?').run('processing', imageId);
 
-      // 调用 AI 识别
-      const result = await this.identifyImage(imageUrl);
+      // 调用 AI 识别（使用 Base64 图片）
+      const result = await this.identifyImage(imagePath);
 
       // 提取数据
       const { work, characters, theme, album_suggestion } = result;

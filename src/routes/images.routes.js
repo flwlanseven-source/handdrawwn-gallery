@@ -87,9 +87,8 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
     const { title } = req.body;
     const result = await ImageService.processImage(req.file.path, req.user.id, { title });
 
-    // 将图片加入 AI 识别队列
-    const imageUrl = `http://localhost:${process.env.PORT || 3000}${result.thumbPath}`;
-    addToAIQueue(result.id, imageUrl);
+    // 将图片加入 AI 识别队列（使用相对路径）
+    addToAIQueue(result.id, result.thumbPath);
 
     res.status(202).json({
       message: 'Image uploaded successfully, AI processing queued',
