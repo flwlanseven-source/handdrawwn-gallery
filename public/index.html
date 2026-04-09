@@ -520,9 +520,9 @@
         uploadBtn.addEventListener('click', function() {
             const token = localStorage.getItem('token');
             if (!token) {
-                window.location.href = '/login';
+                window.location.href = '/login.html';
             } else {
-                window.location.href = '/upload';
+                window.location.href = '/upload.html';
             }
         });
 
