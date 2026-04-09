@@ -6,7 +6,7 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 1.4
+**版本**: 1.5
 **状态**: ✅ Phase 1-3 已完成，Phase 4 进行中
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
@@ -20,6 +20,7 @@
 | **相册逻辑** | ✅ 根据 tag 自动归类 | 已完成 |
 | **置顶规则** | ✅ 最多 10 张，排序：置顶 > 最新上传 | 已完成 |
 | **Docker 部署** | ✅ docker-compose.yml + docker-compose.dev.yml | 已完成 |
+| **AI 测试** | ✅ 10 张测试图片验证通过 | 已完成 |
 
 ---
 
@@ -170,7 +171,12 @@ CREATE TABLE image_tags (
 - Base64 图片编码与 JSON 结果解析
 - 相册根据 tag 自动归类
 - 异步队列处理 (2 秒轮询)
-- ✅ 测试验证：AI 识别返回正确 JSON 格式
+- ✅ 测试验证：10 张测试图片 AI 识别成功
+  - Lupin III (鲁邦三世)
+  - Osomatsu-san (阿松)
+  - Haikyuu!! (排球少年)
+  - The Legend of Zelda (塞尔达传说)
+  - Original 手绘作品
 
 ### 🚧 Phase 4: 前端瀑布流与 UI 交互 (进行中)
 - Vue 3 + Vite 脚手架已完成
@@ -194,11 +200,12 @@ CREATE TABLE image_tags (
 ### ✅ 已完成
 1. **Docker Compose 配置** - 创建容器化部署文件（生产 + 开发模式）
 2. **健康检查修复** - 修复 `/api/health` 路由问题
-3. **AI 集成** - 阿里云百炼 Qwen-VL 图片识别 completed
-4. **测试验证** - 图片上传、AI 识别端到端测试通过
+3. **AI 集成** - 阿里云百炼 Qwen-VL 图片识别
+4. **测试验证** - 10 张测试图片上传、AI 识别端到端测试通过
 
 ### 🚧 立即可做
 1. **前端 UI 完善** - 深色模式瀑布流、上传组件、图片详情 Modal
+2. **清理调试日志** - 移除 AI 队列中的 console.log
 
 ### 功能增强 (可选)
 - 用户编辑标签/描述功能
