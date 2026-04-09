@@ -16,21 +16,17 @@ export async function processAIQueue() {
   }
 
   isProcessing = true;
-  console.log(`Processing AI queue, ${aiQueue.length} items`);
 
   while (aiQueue.length > 0) {
     const job = aiQueue.shift();
-    console.log(`Processing image ${job.imageId}: ${job.imagePath}`);
     try {
-      const result = await AIService.processImageAI(job.imageId, job.imagePath);
-      console.log(`Image ${job.imageId} AI processing result:`, result);
+      await AIService.processImageAI(job.imageId, job.imagePath);
     } catch (error) {
       console.error(`AI processing failed for image ${job.imageId}:`, error);
     }
   }
 
   isProcessing = false;
-  console.log('AI queue processing complete');
 }
 
 // 启动时加载所有 pending 状态的图片
