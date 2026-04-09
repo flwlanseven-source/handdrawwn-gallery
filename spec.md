@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 1.5
-**状态**: ✅ Phase 1-3 已完成，Phase 4 进行中
+**版本**: 1.7
+**状态**: ✅ Phase 1-3 已完成，Phase 4 已完成
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -16,11 +16,14 @@
 
 | 事项 | 决策 | 状态 |
 | :--- | :--- | :--- |
-| **AI API** | ✅ 阿里云百炼 `qwen-vl-max-latest` (Qwen3.6-Plus) | 已完成 |
+| **AI API** | ✅ 阿里云百炼 `qwen-vl-max-latest` (多模态模型) | 已完成 |
 | **相册逻辑** | ✅ 根据 tag 自动归类 | 已完成 |
 | **置顶规则** | ✅ 最多 10 张，排序：置顶 > 最新上传 | 已完成 |
 | **Docker 部署** | ✅ docker-compose.yml + docker-compose.dev.yml | 已完成 |
 | **AI 测试** | ✅ 10 张测试图片验证通过 | 已完成 |
+| **前端构建** | ✅ Vite 构建完成，生产模式服务 | 已完成 |
+| **水印功能** | ✅ 预览图添加拍摄日期和地点水印 | 已完成 |
+| **Timeline 逻辑** | ✅ 按拍摄时间 (capture_date) 归类 | 已完成 |
 
 ---
 
@@ -178,11 +181,17 @@ CREATE TABLE image_tags (
   - The Legend of Zelda (塞尔达传说)
   - Original 手绘作品
 
-### 🚧 Phase 4: 前端瀑布流与 UI 交互 (进行中)
+### ✅ Phase 4: 前端瀑布流与 UI 交互 (已完成)
 - Vue 3 + Vite 脚手架已完成
 - 前端路由和 Pinia 状态管理已完成
 - 前端视图和组件已完成
-- 待完善：深色模式 Masonry 布局、上传 Modal、详情页
+- ✅ 已完成：
+  - 图片卡片 UI 优化（移除文件名和上传时间）
+  - Logo 字体修复（Google Fonts Noto Serif SC）
+  - Works/Timeline/Locations 页面缩略图修复
+  - Timeline 按拍摄时间归类
+  - 图片详情 Modal 添加作品/角色/地点合集数量链接
+  - 预览图水印功能（拍摄日期和地点）
 
 ---
 
@@ -202,10 +211,13 @@ CREATE TABLE image_tags (
 2. **健康检查修复** - 修复 `/api/health` 路由问题
 3. **AI 集成** - 阿里云百炼 Qwen-VL 图片识别
 4. **测试验证** - 10 张测试图片上传、AI 识别端到端测试通过
+5. **前端 UI 完善** - 图片卡片优化、字体修复、Timeline 修复、详情 Modal 增强
+6. **水印功能** - 预览图添加拍摄日期和地点水印
+7. **AI 队列修复** - 启动时处理 pending 图片、添加超时控制
 
 ### 🚧 立即可做
-1. **前端 UI 完善** - 深色模式瀑布流、上传组件、图片详情 Modal
-2. **清理调试日志** - 移除 AI 队列中的 console.log
+1. **清理调试日志** - 移除 AI 队列中的 console.log
+2. **深色模式** - 实现深色主题选项
 
 ### 功能增强 (可选)
 - 用户编辑标签/描述功能
