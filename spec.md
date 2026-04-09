@@ -6,7 +6,7 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 1.3
+**版本**: 1.4
 **状态**: ✅ Phase 1-3 已完成，Phase 4 进行中
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
@@ -16,7 +16,7 @@
 
 | 事项 | 决策 | 状态 |
 | :--- | :--- | :--- |
-| **AI API** | ✅ 已配置 - 硅基流动 `Qwen/Qwen2.5-VL-72B-Instruct` | 待填入有效 API Key |
+| **AI API** | ✅ 阿里云百炼 `qwen-vl-max-latest` (Qwen3.6-Plus) | 已完成 |
 | **相册逻辑** | ✅ 根据 tag 自动归类 | 已完成 |
 | **置顶规则** | ✅ 最多 10 张，排序：置顶 > 最新上传 | 已完成 |
 | **Docker 部署** | ✅ docker-compose.yml + docker-compose.dev.yml | 已完成 |
@@ -33,7 +33,7 @@
 | **后端** | Node.js 20 (Express) | 轻量且生态丰富，方便集成图片处理与 AI SDK |
 | **数据库** | **SQLite** (better-sqlite3) | **NAS 首选**。无需单独数据库容器，备份只需拷贝一个文件，读性能极高 |
 | **图片处理** | **Sharp** | Node.js 下性能最强的库，支持 libvips，比 Canvas 节省 5x 内存 |
-| **AI 识别** | 外部 VLM API (如 Qwen-VL) | 节省 NAS 显存，通过 pre-signed URL 传输缩略图 |
+| **AI 识别** | 阿里云百炼 Qwen-VL | 节省 NAS 显存，Base64 传输图片 |
 | **部署** | Docker Compose | 实现一键部署，环境隔离 |
 
 ---
@@ -97,13 +97,14 @@ CREATE TABLE image_tags (
    - **Preview**: 宽度 1200px（用于点击放大后的快速查看）。
 3. **输出**: 页面请求时，默认只下发 `Thumb` 路径。
 
-### 3.2 AI 标签识别逻辑 (避免 Base64)
-为了降低 API 费用和 NAS 带宽压力：
-1. **URL 生成**: 后端为缩略图生成一个临时的、带 Token 的访问 URL（例如 `https://your-nps-domain.com/api/temp/view/uuid.jpg?token=xxx`）。
-2. **API 调用**: 将该 URL 发送至 AI 服务端。
-3. **Prompt 设计**: 
+### 3.2 AI 标签识别逻辑 (Base64 编码)
+为了兼容阿里云百炼 API：
+1. **图片读取**: 后端读取本地缩略图文件。
+2. **Base64 编码**: 将图片转换为 `data:image/jpeg;base64,xxx` 格式。
+3. **API 调用**: 将 Base64 图片发送至阿里云百炼服务端。
+4. **Prompt 设计**: 
    > "你是一个动漫专家，请分析这张手绘图，识别并返回以下 JSON：{ 'work': '作品名', 'characters': ['角色 1'], 'theme': '风格/主题' }。"
-4. **异步回调**: 调用完成后，更新数据库 `ai_status` 并通知前端（或轮询）。
+5. **异步回调**: 调用完成后，更新数据库 `ai_status` 并通知前端（或轮询）。
 
 ---
 
@@ -165,11 +166,11 @@ CREATE TABLE image_tags (
 - 置顶逻辑：最多 10 张，排序 置顶 > 最新上传
 
 ### ✅ Phase 3: AI 识别与异步队列 (已完成)
-- 集成硅基流动 AI API (`Qwen/Qwen2.5-VL-72B-Instruct`)
-- 临时 URL 生成与 JSON 结果解析
+- 集成阿里云百炼 AI API (`qwen-vl-max-latest`)
+- Base64 图片编码与 JSON 结果解析
 - 相册根据 tag 自动归类
 - 异步队列处理 (2 秒轮询)
-- **注意**: 需要在 `.env` 中填入有效的 AI_API_KEY
+- ✅ 测试验证：AI 识别返回正确 JSON 格式
 
 ### 🚧 Phase 4: 前端瀑布流与 UI 交互 (进行中)
 - Vue 3 + Vite 脚手架已完成
@@ -193,11 +194,11 @@ CREATE TABLE image_tags (
 ### ✅ 已完成
 1. **Docker Compose 配置** - 创建容器化部署文件（生产 + 开发模式）
 2. **健康检查修复** - 修复 `/api/health` 路由问题
-3. **测试验证** - 图片上传功能验证通过，AI 队列正常工作
+3. **AI 集成** - 阿里云百炼 Qwen-VL 图片识别 completed
+4. **测试验证** - 图片上传、AI 识别端到端测试通过
 
 ### 🚧 立即可做
-1. **AI API Key 配置** - 在 `.env` 中填入有效的硅基流动 API Key
-2. **前端 UI 完善** - 深色模式瀑布流、上传组件、图片详情 Modal
+1. **前端 UI 完善** - 深色模式瀑布流、上传组件、图片详情 Modal
 
 ### 功能增强 (可选)
 - 用户编辑标签/描述功能
