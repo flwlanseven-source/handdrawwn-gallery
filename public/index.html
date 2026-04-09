@@ -1,16 +1,528 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
+<html lang="zh-CN">
+<head>
     <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HandDrawn Gallery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    <title>BlueCat's HandDrawn Gallery | 手绘作品集</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --paper-bg: #FAF9F6;
+            --ink-black: #1A1A1A;
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        body.dark {
+            --paper-bg: #1e1e2a;
+            --ink-black: #f0f0f0;
+            background-color: #1e1e2a;
+        }
+        body.dark .card-paper {
+            background: #2a2a36;
+            border-color: #3a3a48;
+        }
+        body.dark .border-gray-100 { border-color: #2a2a36; }
+        body.dark .bg-white { background-color: #2a2a36; color: #f0f0f0; }
+        body.dark .text-gray-400 { color: #9ca3af; }
+        body.dark .list-item-hover:hover { background-color: #3a3a48; color: white; }
+        body.dark .bg-black { background-color: #3a3a48; }
+        body.dark .text-black { color: #f0f0f0; }
+        body.dark .border-black { border-color: #6b7280; }
+        body.dark .hover\:border-black:hover { border-color: #f0f0f0; }
+
+        body {
+            background-color: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--ink-black);
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .serif { font-family: 'Noto Serif SC', serif; }
+
+        /* 不规则瀑布流：列数自适应，图片自然高度 */
+        .masonry-container {
+            column-count: 2;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 768px) { .masonry-container { column-count: 3; } }
+        @media (min-width: 1024px) { .masonry-container { column-count: 4; } }
+
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        /* 图片本身：宽度 100%，高度自动，无固定宽高比 */
+        .masonry-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.7s ease;
+        }
+        .card-paper {
+            background: white;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+        .card-paper:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .watermark {
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .list-item-hover:hover {
+            background-color: var(--ink-black);
+            color: white;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #d1d1d1; border-radius: 10px; }
+
+        .nav-active {
+            border-bottom: 2px solid black;
+            padding-bottom: 4px;
+            font-weight: 800;
+        }
+        body.dark .nav-active { border-bottom-color: #f0f0f0; }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: black;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.75rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 40;
+        }
+        .back-to-top.visible { opacity: 0.7; }
+        .back-to-top:hover { opacity: 1; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="sticky top-0 z-40 w-full bg-[#FAF9F6]/90 backdrop-blur-md border-b border-gray-100 px-6 py-4 flex flex-wrap items-center justify-between gap-4 dark:bg-[#1e1e2a]/90">
+        <div class="flex items-center gap-4 cursor-pointer" onclick="resetToAll()">
+            <div class="w-8 h-8 border-2 border-black flex items-center justify-center font-bold text-lg">B</div>
+            <h1 class="text-sm font-bold tracking-tighter uppercase">BlueCat's HandDrawn Gallery</h1>
+        </div>
+
+        <div class="flex items-center gap-6 text-[10px] font-bold uppercase tracking-widest flex-wrap">
+            <span id="nav-gallery" class="cursor-pointer hover:text-gray-400 transition-colors nav-active" onclick="switchToGallery()">Gallery</span>
+            <span id="nav-timeline" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTimeline()">Timeline</span>
+            <span id="nav-works" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToWorks()">Works</span>
+            <span id="nav-locations" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToLocations()">Locations</span>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search work / character / city" class="text-[10px] border border-gray-300 rounded-full px-3 py-1.5 w-40 md:w-56 bg-white/80 focus:outline-none focus:border-black">
+                <i data-lucide="search" class="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400"></i>
+            </div>
+            <select id="sortSelect" class="text-[10px] border border-gray-300 rounded-full px-3 py-1.5 bg-white/80 font-bold uppercase">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+            </select>
+            <button id="darkModeToggle" class="bg-black text-white px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-gray-700 text-[10px] font-bold">
+                <i data-lucide="moon" class="w-3 h-3"></i> Dark
+            </button>
+            <button id="uploadBtn" class="bg-black text-white px-4 py-1.5 rounded-full flex items-center gap-2 hover:bg-gray-700 transition-all shadow-lg shadow-black/10 text-[10px] font-bold">
+                <i data-lucide="upload" class="w-3 h-3"></i> Upload
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-[1500px] mx-auto px-6 py-12">
+        <div id="app-content"></div>
+    </main>
+
+    <div id="backToTop" class="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <i data-lucide="arrow-up" class="w-5 h-5"></i>
+    </div>
+
+    <div id="imageModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-white/95 backdrop-blur-xl" onclick="closeModal()"></div>
+        <div class="bg-white w-full max-w-6xl rounded shadow-2xl flex flex-col md:flex-row relative z-10 overflow-hidden border border-gray-100">
+            <div class="flex-grow bg-[#fcfcfc] flex items-center justify-center p-6 overflow-hidden">
+                <img id="modalImg" src="" class="max-w-full max-h-[80vh] object-contain shadow-2xl" alt="">
+            </div>
+            <div class="w-full md:w-[380px] p-12 flex flex-col bg-white overflow-y-auto border-l border-gray-100">
+                <div id="modalDetailContent" class="flex-grow"></div>
+                <button onclick="closeModal()" class="mt-12 text-[10px] font-bold uppercase tracking-widest border-b border-black py-2 self-start hover:opacity-50 transition-all text-gray-400 hover:text-black">
+                    Close Index
+                </button>
+            </div>
+            <button id="modalCloseX" class="absolute top-4 right-4 text-gray-500 hover:text-black bg-white rounded-full p-1 z-20" onclick="closeModal()">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import axios from 'axios';
+
+        let appData = [];
+        let currentView = 'gallery';
+        let currentFilter = null;
+        let currentSearch = '';
+        let currentSort = 'date-desc';
+
+        const contentArea = document.getElementById('app-content');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const darkToggle = document.getElementById('darkModeToggle');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const backTop = document.getElementById('backToTop');
+
+        // 从 API 加载数据
+        async function loadImages() {
+            try {
+                const response = await axios.get('/api/images?limit=1000');
+                const images = response.data.images || [];
+
+                // 转换为 UI 所需格式
+                appData = images.map(img => ({
+                    id: img.id,
+                    thumb: img.thumb_path,
+                    preview: img.preview_path,
+                    album: img.album || 'Uncategorized',
+                    work: img.work || 'Unknown',
+                    char: img.character || 'Unknown',
+                    city: img.city || 'Unknown',
+                    date: img.capture_date || img.created_at?.split(' ')[0] || 'Unknown',
+                    is_pinned: img.is_pinned
+                }));
+
+                // 构建索引
+                buildIndex();
+                renderGalleryView();
+            } catch (error) {
+                console.error('Failed to load images:', error);
+                contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-2xl text-gray-400">Failed to load gallery</p></div>';
+            }
+        }
+
+        const countIndex = { album: new Map(), work: new Map(), char: new Map(), city: new Map() };
+
+        function buildIndex() {
+            ['album', 'work', 'char', 'city'].forEach(key => countIndex[key].clear());
+            appData.forEach(item => {
+                ['album', 'work', 'char', 'city'].forEach(key => {
+                    const val = item[key];
+                    const map = countIndex[key];
+                    map.set(val, (map.get(val) || 0) + 1);
+                });
+            });
+        }
+
+        function getFilteredData() {
+            let data = [...appData];
+            if (currentFilter) {
+                if (currentFilter.type === 'month') {
+                    data = data.filter(item => item.date.startsWith(currentFilter.value));
+                } else {
+                    data = data.filter(item => item[currentFilter.type] === currentFilter.value);
+                }
+            }
+            if (currentSearch.trim() !== '') {
+                const term = currentSearch.trim().toLowerCase();
+                data = data.filter(item =>
+                    item.work.toLowerCase().includes(term) ||
+                    item.char.toLowerCase().includes(term) ||
+                    item.city.toLowerCase().includes(term) ||
+                    item.album.toLowerCase().includes(term)
+                );
+            }
+            if (currentSort === 'date-desc') {
+                data.sort((a,b) => new Date(b.date) - new Date(a.date));
+            } else if (currentSort === 'date-asc') {
+                data.sort((a,b) => new Date(a.date) - new Date(b.date));
+            }
+            return data;
+        }
+
+        function highlightNav(view) {
+            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-locations').forEach(el => el.classList.remove('nav-active'));
+            if (view === 'gallery') document.getElementById('nav-gallery').classList.add('nav-active');
+            if (view === 'timeline') document.getElementById('nav-timeline').classList.add('nav-active');
+            if (view === 'works') document.getElementById('nav-works').classList.add('nav-active');
+            if (view === 'locations') document.getElementById('nav-locations').classList.add('nav-active');
+        }
+
+        window.resetToAll = function() {
+            currentFilter = null;
+            currentSearch = '';
+            searchInput.value = '';
+            currentView = 'gallery';
+            highlightNav('gallery');
+            renderGalleryView();
+        };
+
+        window.switchToGallery = function() {
+            currentView = 'gallery';
+            currentFilter = null;
+            currentSearch = '';
+            searchInput.value = '';
+            highlightNav('gallery');
+            renderGalleryView();
+        };
+
+        window.switchToTimeline = function() {
+            currentView = 'timeline';
+            highlightNav('timeline');
+            renderTimelineYears();
+        };
+
+        window.switchToWorks = function() {
+            currentView = 'works';
+            highlightNav('works');
+            renderWorksGrid();
+        };
+
+        window.switchToLocations = function() {
+            currentView = 'locations';
+            highlightNav('locations');
+            renderFolders('city');
+        };
+
+        window.renderGalleryView = function() {
+            const data = getFilteredData();
+            let titleHtml = '';
+            if (currentFilter) {
+                titleHtml = `<div class="mb-12 flex items-baseline gap-2 flex-wrap">
+                    <span class="text-[10px] font-bold uppercase text-gray-400 cursor-pointer hover:text-black" onclick="resetToAll()">← All Works</span>
+                    <span class="text-gray-200">/</span>
+                    <h2 class="serif text-3xl font-bold italic tracking-tighter">${escapeHtml(currentFilter.value)}</h2>
+                    ${currentSearch ? `<span class="ml-2 text-xs text-gray-500">+ filter: "${currentSearch}"</span>` : ''}
+                </div>`;
+            } else if (currentSearch) {
+                titleHtml = `<div class="mb-12 flex flex-col gap-2">
+                    <div class="flex items-baseline gap-2"><span class="text-[10px] font-bold uppercase text-gray-400 cursor-pointer hover:text-black" onclick="resetToAll()">← All Works</span><span class="text-gray-200">/</span><h2 class="serif text-2xl">Search: "${currentSearch}"</h2></div>
+                    <div class="h-1 w-10 bg-black"></div>
+                </div>`;
+            } else {
+                titleHtml = `<div class="mb-12 flex flex-col gap-2">
+                    <h2 class="serif text-4xl font-bold tracking-tighter">Recent Collections</h2>
+                    <div class="h-1 w-10 bg-black"></div>
+                </div>`;
+            }
+
+            if (data.length === 0) {
+                contentArea.innerHTML = `<div class="text-center py-20"><p class="serif text-2xl text-gray-400">No works found ✨</p><button onclick="resetToAll()" class="mt-4 underline">Back to Gallery</button></div>`;
+                lucideCreateIcons();
+                return;
+            }
+
+            let html = titleHtml + `<div class="masonry-container">`;
+            data.forEach(item => {
+                html += `
+                    <div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(${item.id})">
+                        <div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="bg-black text-white text-[9px] px-2 py-1 font-bold uppercase tracking-tighter">${escapeHtml(item.char)} · ${escapeHtml(item.work)}</span>
+                        </div>
+                        <div class="absolute bottom-3 right-3 z-10 text-right pointer-events-none watermark">
+                            <p class="text-[9px] text-white font-bold drop-shadow-lg">${escapeHtml(item.city)}</p>
+                            <p class="text-[8px] text-white/60 drop-shadow-lg">${item.date}</p>
+                        </div>
+                        <img src="${item.thumb}" class="w-full h-auto block transition-transform duration-700 group-hover:scale-105" alt="${escapeHtml(item.char)} from ${escapeHtml(item.work)}, hand-drawn style" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not available%3C/text%3E%3C/svg%3E'">
+                    </div>`;
+            });
+            contentArea.innerHTML = html + `</div>`;
+            lucideCreateIcons();
+        };
+
+        window.renderWorksGrid = function() {
+            const uniqueWorks = [...new Map(appData.map(item => [item.work, item.thumb])).keys()];
+            let html = `<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[10px] text-gray-400">${uniqueWorks.length} series</span></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">`;
+            uniqueWorks.forEach(work => {
+                const img = appData.find(item => item.work === work).thumb;
+                const count = appData.filter(item => item.work === work).length;
+                html += `<div class="group cursor-pointer" onclick="applyFilterAndRender('work', '${work}')">
+                            <div class="aspect-square bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden relative">
+                                <img src="${img}" class="w-full h-full object-cover" alt="${work} cover" loading="lazy">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            </div>
+                            <h3 class="serif text-xl font-bold mt-4 group-hover:underline underline-offset-8">${escapeHtml(work)}</h3>
+                            <p class="text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-2">${count} Works</p>
+                         </div>`;
+            });
+            contentArea.innerHTML = html + `</div>`;
+            lucideCreateIcons();
+        };
+
+        window.renderTimelineYears = function() {
+            const years = [...new Set(appData.map(item => item.date.substring(0, 4)))].sort().reverse();
+            let html = `<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Timeline</h2></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
+            years.forEach(year => {
+                const count = appData.filter(i => i.date.startsWith(year)).length;
+                html += `<div class="border border-gray-100 p-12 bg-white list-item-hover transition-all cursor-pointer flex justify-between items-center group" onclick="renderTimelineMonths('${year}')">
+                            <span class="serif text-7xl font-bold tracking-tighter">${year}</span>
+                            <div class="text-right"><p class="text-[10px] uppercase font-bold tracking-widest opacity-40">Archive</p><p class="text-2xl font-light">${count} Works</p></div>
+                         </div>`;
+            });
+            contentArea.innerHTML = html + `</div>`;
+            lucideCreateIcons();
+        };
+
+        window.renderTimelineMonths = function(year) {
+            const months = [...new Set(appData.filter(i => i.date.startsWith(year)).map(i => i.date.substring(5, 7)))].sort().reverse();
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            let html = `<div class="mb-12 flex items-baseline gap-4 border-b border-gray-100 pb-4 flex-wrap">
+                            <h2 class="serif text-2xl tracking-tighter cursor-pointer opacity-40 hover:opacity-100 transition-opacity" onclick="renderTimelineYears()">← Timeline</h2>
+                            <span class="text-gray-200">/</span>
+                            <span class="serif text-3xl font-bold">${year}</span>
+                            <button class="ml-auto text-[9px] underline" onclick="renderTimelineYears()">Back to years</button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">`;
+            months.forEach(m => {
+                const count = appData.filter(i => i.date.startsWith(`${year}-${m}`)).length;
+                html += `<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender('month', '${year}-${m}')">
+                            <p class="serif text-3xl">${monthNames[parseInt(m)-1]}</p>
+                            <p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">${count} Items</p>
+                         </div>`;
+            });
+            contentArea.innerHTML = html + `</div>`;
+            lucideCreateIcons();
+        };
+
+        window.renderFolders = function(type) {
+            const vals = [...new Set(appData.map(item => item[type]))];
+            let html = `<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">${type}s</h2></div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">`;
+            vals.forEach(val => {
+                const count = appData.filter(i => i[type] === val).length;
+                html += `<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender('${type}', '${val}')">
+                            <p class="serif text-2xl">${escapeHtml(val)}</p>
+                            <p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">${count} Items</p>
+                         </div>`;
+            });
+            contentArea.innerHTML = html + `</div>`;
+            lucideCreateIcons();
+        };
+
+        window.applyFilterAndRender = function(type, value) {
+            currentFilter = { type, value };
+            currentSearch = '';
+            searchInput.value = '';
+            currentView = 'gallery';
+            highlightNav('gallery');
+            renderGalleryView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openModal = function(id) {
+            const item = appData.find(i => i.id === id);
+            if (!item) return;
+            const modal = document.getElementById('imageModal');
+            document.getElementById('modalImg').src = item.preview || item.thumb;
+            document.getElementById('modalImg').alt = `${item.char} from ${item.work}, hand-drawn illustration`;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            const getCount = (type, val) => countIndex[type].get(val) || 0;
+            document.getElementById('modalDetailContent').innerHTML = `
+                <h2 class="serif text-5xl font-bold mb-12 tracking-tighter leading-none italic text-gray-900 border-b-2 border-black pb-8">${escapeHtml(item.work)}</h2>
+                <div class="space-y-8 text-[11px] font-bold uppercase tracking-[0.15em]">
+                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('album', '${item.album}')">
+                        <span class="text-gray-300 group-hover:text-black italic">/ Album</span>
+                        <span class="text-black">${escapeHtml(item.album)} (${getCount('album', item.album)})</span>
+                    </div>
+                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('work', '${item.work}')">
+                        <span class="text-gray-300 group-hover:text-black italic">/ Work</span>
+                        <span class="text-black">${escapeHtml(item.work)} (${getCount('work', item.work)})</span>
+                    </div>
+                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('char', '${item.char}')">
+                        <span class="text-gray-300 group-hover:text-black italic">/ Character</span>
+                        <span class="text-black">${escapeHtml(item.char)} (${getCount('char', item.char)})</span>
+                    </div>
+                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('city', '${item.city}')">
+                        <span class="text-gray-300 group-hover:text-black italic">/ Location</span>
+                        <span class="text-black">${escapeHtml(item.city)} (${getCount('city', item.city)})</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-2">
+                        <span class="text-gray-300 italic">/ Date</span>
+                        <span class="text-black">${item.date}</span>
+                    </div>
+                </div>
+                <p class="mt-16 text-[10px] text-gray-400 leading-relaxed font-medium uppercase tracking-widest">
+                    Captured on NAS Gallery System. AI Tagged. Original preserved in hi-res storage.
+                </p>`;
+            lucideCreateIcons();
+        };
+
+        window.filterAndClose = function(type, value) {
+            closeModal();
+            applyFilterAndRender(type, value);
+        };
+
+        window.closeModal = function() {
+            document.getElementById('imageModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('imageModal');
+                if (!modal.classList.contains('hidden')) closeModal();
+            }
+        });
+
+        function onSearchChange() {
+            currentSearch = searchInput.value;
+            if (currentView === 'gallery') renderGalleryView();
+            else { currentView = 'gallery'; highlightNav('gallery'); renderGalleryView(); }
+        }
+
+        function onSortChange() {
+            currentSort = sortSelect.value;
+            if (currentView === 'gallery') renderGalleryView();
+        }
+
+        function initDarkMode() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) document.body.classList.add('dark');
+            darkToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) backTop.classList.add('visible');
+            else backTop.classList.remove('visible');
+        });
+
+        uploadBtn.addEventListener('click', () => {
+            // 检查登录状态
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login';
+            } else {
+                window.location.href = '/upload';
+            }
+        });
+
+        function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+        function lucideCreateIcons() { if(window.lucide) lucide.createIcons(); }
+
+        async function init() {
+            initDarkMode();
+            searchInput.addEventListener('input', onSearchChange);
+            sortSelect.addEventListener('change', onSortChange);
+            await loadImages();
+            lucideCreateIcons();
+        }
+        window.onload = init;
+    </script>
+</body>
 </html>
