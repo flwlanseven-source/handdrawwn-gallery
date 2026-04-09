@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | BlueCat's HandDrawn Gallery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --paper-bg: #FAF9F6;
+            --ink-black: #1A1A1A;
+        }
+        body.dark {
+            --paper-bg: #1e1e2a;
+            --ink-black: #f0f0f0;
+            background-color: #1e1e2a;
+        }
+        body.dark .bg-white { background-color: #2a2a36; color: #f0f0f0; }
+        body.dark .text-gray-400 { color: #9ca3af; }
+        body.dark .border-gray-100 { border-color: #2a2a36; }
+        body.dark .border-gray-200 { border-color: #3a3a48; }
+        body.dark .bg-black { background-color: #3a3a48; }
+        body.dark .text-black { color: #f0f0f0; }
+        body.dark .border-black { border-color: #6b7280; }
+
+        body {
+            background-color: var(--paper-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--ink-black);
+            transition: background-color 0.2s, color 0.2s;
+            min-height: 100vh;
+        }
+        .serif { font-family: 'Noto Serif SC', serif; }
+
+        .auth-card {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        body.dark .auth-card {
+            background: #2a2a36;
+            border-color: #3a3a48;
+        }
+
+        .input-field {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #1A1A1A;
+        }
+        body.dark .input-field {
+            border-color: #3a3a48;
+            background: #1e1e2a;
+            color: #f0f0f0;
+        }
+        body.dark .input-field:focus {
+            border-color: #f0f0f0;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #1A1A1A;
+            color: white;
+            padding: 0.75rem 1rem;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background: #333;
+        }
+        body.dark .btn-primary {
+            background: #3a3a48;
+        }
+        body.dark .btn-primary:hover {
+            background: #4a4a58;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #6b7280;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .btn-ghost:hover {
+            color: #1A1A1A;
+        }
+        body.dark .btn-ghost:hover {
+            color: #f0f0f0;
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo-box {
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 2px solid #1A1A1A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.125rem;
+        }
+        body.dark .logo-box {
+            border-color: #f0f0f0;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+        body.dark .divider::before,
+        body.dark .divider::after {
+            background: #3a3a48;
+        }
+    </style>
+</head>
+<body>
+    <button id="darkModeToggle" class="dark-mode-toggle bg-black text-white px-4 py-2 rounded-full flex items-center gap-2 hover:bg-gray-700 text-[10px] font-bold">
+        <i data-lucide="moon" class="w-3 h-3"></i> Dark
+    </button>
+
+    <div class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="auth-card w-full max-w-md p-12">
+            <div class="logo-container">
+                <div class="logo-box">B</div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-tighter uppercase">BlueCat's HandDrawn Gallery</h1>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-widest">Sign in to continue</p>
+                </div>
+            </div>
+
+            <div id="loginForm">
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-6">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Username</label>
+                        <input type="text" id="loginUsername" class="input-field" placeholder="Enter username" required>
+                    </div>
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Password</label>
+                        <input type="password" id="loginPassword" class="input-field" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+
+                <div class="divider">
+                    <span class="text-[9px] text-gray-400 uppercase">or</span>
+                </div>
+
+                <button onclick="switchToRegister()" class="btn-ghost">Create new account</button>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-6">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Username</label>
+                        <input type="text" id="registerUsername" class="input-field" placeholder="3-20 characters" required minlength="3" maxlength="20">
+                    </div>
+                    <div class="mb-8">
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Password</label>
+                        <input type="password" id="registerPassword" class="input-field" placeholder="At least 6 characters" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn-primary">Register</button>
+                </form>
+
+                <div class="divider">
+                    <span class="text-[9px] text-gray-400 uppercase">or</span>
+                </div>
+
+                <button onclick="switchToLogin()" class="btn-ghost">Back to login</button>
+            </div>
+
+            <p id="errorMessage" class="mt-6 text-center text-[10px] text-red-500 hidden"></p>
+            <p id="successMessage" class="mt-6 text-center text-[10px] text-green-500 hidden"></p>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const darkToggle = document.getElementById('darkModeToggle');
+
+        function switchToRegister() {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            successMessage.classList.add('hidden');
+        }
+
+        function switchToLogin() {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            successMessage.classList.add('hidden');
+        }
+
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorMessage.classList.remove('hidden');
+            successMessage.classList.add('hidden');
+        }
+
+        function showSuccess(msg) {
+            successMessage.textContent = msg;
+            successMessage.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            errorMessage.classList.add('hidden');
+
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                showSuccess('Login successful! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1000);
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            errorMessage.classList.add('hidden');
+
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Registration failed');
+                }
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                const isFirstAdmin = data.user.isAdmin;
+                showSuccess('Registration successful!' + (isFirstAdmin ? ' You are the admin.' : '') + ' Redirecting...');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1000);
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function initDarkMode() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) document.body.classList.add('dark');
+            darkToggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+            });
+        }
+
+        function lucideCreateIcons() {
+            if(window.lucide && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        window.onload = function() {
+            initDarkMode();
+            lucideCreateIcons();
+
+            const token = localStorage.getItem('token');
+            if (token) {
+                window.location.href = '/';
+            }
+        };
+    </script>
+</body>
+</html>
