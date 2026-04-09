@@ -41,7 +41,6 @@
         }
         .serif { font-family: 'Noto Serif SC', serif; }
 
-        /* 不规则瀑布流：列数自适应，图片自然高度 */
         .masonry-container {
             column-count: 2;
             column-gap: 1.5rem;
@@ -54,7 +53,6 @@
             margin-bottom: 1.5rem;
             position: relative;
         }
-        /* 图片本身：宽度 100%，高度自动，无固定宽高比 */
         .masonry-item img {
             width: 100%;
             height: auto;
@@ -105,6 +103,27 @@
         }
         .back-to-top.visible { opacity: 0.7; }
         .back-to-top:hover { opacity: 1; }
+
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            gap: 1rem;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1A1A1A;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -166,9 +185,8 @@
         </div>
     </div>
 
-    <script type="module">
-        import axios from 'axios';
-
+    <script>
+        // 全局数据
         let appData = [];
         let currentView = 'gallery';
         let currentFilter = null;
@@ -182,11 +200,18 @@
         const uploadBtn = document.getElementById('uploadBtn');
         const backTop = document.getElementById('backToTop');
 
+        const countIndex = { album: new Map(), work: new Map(), char: new Map(), city: new Map() };
+
         // 从 API 加载数据
         async function loadImages() {
+            contentArea.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p class="serif text-gray-400">Loading gallery...</p></div>';
+            lucideCreateIcons();
+
             try {
-                const response = await axios.get('/api/images?limit=1000');
-                const images = response.data.images || [];
+                const response = await fetch('/api/images?limit=1000');
+                if (!response.ok) throw new Error('Failed to fetch images');
+                const data = await response.json();
+                const images = data.images || [];
 
                 // 转换为 UI 所需格式
                 appData = images.map(img => ({
@@ -197,20 +222,17 @@
                     work: img.work || 'Unknown',
                     char: img.character || 'Unknown',
                     city: img.city || 'Unknown',
-                    date: img.capture_date || img.created_at?.split(' ')[0] || 'Unknown',
+                    date: img.capture_date || (img.created_at ? img.created_at.split(' ')[0] : 'Unknown'),
                     is_pinned: img.is_pinned
                 }));
 
-                // 构建索引
                 buildIndex();
                 renderGalleryView();
             } catch (error) {
                 console.error('Failed to load images:', error);
-                contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-2xl text-gray-400">Failed to load gallery</p></div>';
+                contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-2xl text-gray-400">Failed to load gallery. Please refresh the page.</p></div>';
             }
         }
-
-        const countIndex = { album: new Map(), work: new Map(), char: new Map(), city: new Map() };
 
         function buildIndex() {
             ['album', 'work', 'char', 'city'].forEach(key => countIndex[key].clear());
@@ -235,10 +257,10 @@
             if (currentSearch.trim() !== '') {
                 const term = currentSearch.trim().toLowerCase();
                 data = data.filter(item =>
-                    item.work.toLowerCase().includes(term) ||
-                    item.char.toLowerCase().includes(term) ||
-                    item.city.toLowerCase().includes(term) ||
-                    item.album.toLowerCase().includes(term)
+                    (item.work && item.work.toLowerCase().includes(term)) ||
+                    (item.char && item.char.toLowerCase().includes(term)) ||
+                    (item.city && item.city.toLowerCase().includes(term)) ||
+                    (item.album && item.album.toLowerCase().includes(term))
                 );
             }
             if (currentSort === 'date-desc') {
@@ -297,121 +319,120 @@
             const data = getFilteredData();
             let titleHtml = '';
             if (currentFilter) {
-                titleHtml = `<div class="mb-12 flex items-baseline gap-2 flex-wrap">
-                    <span class="text-[10px] font-bold uppercase text-gray-400 cursor-pointer hover:text-black" onclick="resetToAll()">← All Works</span>
-                    <span class="text-gray-200">/</span>
-                    <h2 class="serif text-3xl font-bold italic tracking-tighter">${escapeHtml(currentFilter.value)}</h2>
-                    ${currentSearch ? `<span class="ml-2 text-xs text-gray-500">+ filter: "${currentSearch}"</span>` : ''}
-                </div>`;
+                titleHtml = '<div class="mb-12 flex items-baseline gap-2 flex-wrap">' +
+                    '<span class="text-[10px] font-bold uppercase text-gray-400 cursor-pointer hover:text-black" onclick="resetToAll()">← All Works</span>' +
+                    '<span class="text-gray-200">/</span>' +
+                    '<h2 class="serif text-3xl font-bold italic tracking-tighter">' + escapeHtml(currentFilter.value) + '</h2>' +
+                    (currentSearch ? '<span class="ml-2 text-xs text-gray-500">+ filter: "' + currentSearch + '"</span>' : '') +
+                    '</div>';
             } else if (currentSearch) {
-                titleHtml = `<div class="mb-12 flex flex-col gap-2">
-                    <div class="flex items-baseline gap-2"><span class="text-[10px] font-bold uppercase text-gray-400 cursor-pointer hover:text-black" onclick="resetToAll()">← All Works</span><span class="text-gray-200">/</span><h2 class="serif text-2xl">Search: "${currentSearch}"</h2></div>
-                    <div class="h-1 w-10 bg-black"></div>
-                </div>`;
+                titleHtml = '<div class="mb-12 flex flex-col gap-2">' +
+                    '<div class="flex items-baseline gap-2"><span class="text-[10px] font-bold uppercase text-gray-400 cursor-pointer hover:text-black" onclick="resetToAll()">← All Works</span><span class="text-gray-200">/</span><h2 class="serif text-2xl">Search: "' + currentSearch + '"</h2></div>' +
+                    '<div class="h-1 w-10 bg-black"></div>' +
+                    '</div>';
             } else {
-                titleHtml = `<div class="mb-12 flex flex-col gap-2">
-                    <h2 class="serif text-4xl font-bold tracking-tighter">Recent Collections</h2>
-                    <div class="h-1 w-10 bg-black"></div>
-                </div>`;
+                titleHtml = '<div class="mb-12 flex flex-col gap-2">' +
+                    '<h2 class="serif text-4xl font-bold tracking-tighter">Recent Collections</h2>' +
+                    '<div class="h-1 w-10 bg-black"></div>' +
+                    '</div>';
             }
 
             if (data.length === 0) {
-                contentArea.innerHTML = `<div class="text-center py-20"><p class="serif text-2xl text-gray-400">No works found ✨</p><button onclick="resetToAll()" class="mt-4 underline">Back to Gallery</button></div>`;
+                contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-2xl text-gray-400">No works found ✨</p><button onclick="resetToAll()" class="mt-4 underline">Back to Gallery</button></div>';
                 lucideCreateIcons();
                 return;
             }
 
-            let html = titleHtml + `<div class="masonry-container">`;
+            let html = titleHtml + '<div class="masonry-container">';
             data.forEach(item => {
-                html += `
-                    <div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(${item.id})">
-                        <div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <span class="bg-black text-white text-[9px] px-2 py-1 font-bold uppercase tracking-tighter">${escapeHtml(item.char)} · ${escapeHtml(item.work)}</span>
-                        </div>
-                        <div class="absolute bottom-3 right-3 z-10 text-right pointer-events-none watermark">
-                            <p class="text-[9px] text-white font-bold drop-shadow-lg">${escapeHtml(item.city)}</p>
-                            <p class="text-[8px] text-white/60 drop-shadow-lg">${item.date}</p>
-                        </div>
-                        <img src="${item.thumb}" class="w-full h-auto block transition-transform duration-700 group-hover:scale-105" alt="${escapeHtml(item.char)} from ${escapeHtml(item.work)}, hand-drawn style" loading="lazy" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not available%3C/text%3E%3C/svg%3E'">
-                    </div>`;
+                html += '<div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(' + item.id + ')">' +
+                    '<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">' +
+                    '<span class="bg-black text-white text-[9px] px-2 py-1 font-bold uppercase tracking-tighter">' + escapeHtml(item.char) + ' · ' + escapeHtml(item.work) + '</span>' +
+                    '</div>' +
+                    '<div class="absolute bottom-3 right-3 z-10 text-right pointer-events-none watermark">' +
+                    '<p class="text-[9px] text-white font-bold drop-shadow-lg">' + escapeHtml(item.city) + '</p>' +
+                    '<p class="text-[8px] text-white/60 drop-shadow-lg">' + item.date + '</p>' +
+                    '</div>' +
+                    '<img src="' + item.thumb + '" class="w-full h-auto block transition-transform duration-700 group-hover:scale-105" alt="' + escapeHtml(item.char) + ' from ' + escapeHtml(item.work) + '" loading="lazy" onerror="this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not available%3C/text%3E%3C/svg%3E\'">' +
+                    '</div>';
             });
-            contentArea.innerHTML = html + `</div>`;
+            contentArea.innerHTML = html + '</div>';
             lucideCreateIcons();
         };
 
         window.renderWorksGrid = function() {
             const uniqueWorks = [...new Map(appData.map(item => [item.work, item.thumb])).keys()];
-            let html = `<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[10px] text-gray-400">${uniqueWorks.length} series</span></div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">`;
+            let html = '<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[10px] text-gray-400">' + uniqueWorks.length + ' series</span></div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">';
             uniqueWorks.forEach(work => {
                 const img = appData.find(item => item.work === work).thumb;
                 const count = appData.filter(item => item.work === work).length;
-                html += `<div class="group cursor-pointer" onclick="applyFilterAndRender('work', '${work}')">
-                            <div class="aspect-square bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden relative">
-                                <img src="${img}" class="w-full h-full object-cover" alt="${work} cover" loading="lazy">
-                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
-                            <h3 class="serif text-xl font-bold mt-4 group-hover:underline underline-offset-8">${escapeHtml(work)}</h3>
-                            <p class="text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-2">${count} Works</p>
-                         </div>`;
+                html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'work\', \'' + work + '\')">' +
+                            '<div class="aspect-square bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden relative">' +
+                                '<img src="' + img + '" class="w-full h-full object-cover" alt="' + work + ' cover" loading="lazy">' +
+                                '<div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>' +
+                            '</div>' +
+                            '<h3 class="serif text-xl font-bold mt-4 group-hover:underline underline-offset-8">' + escapeHtml(work) + '</h3>' +
+                            '<p class="text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-2">' + count + ' Works</p>' +
+                         '</div>';
             });
-            contentArea.innerHTML = html + `</div>`;
+            contentArea.innerHTML = html + '</div>';
             lucideCreateIcons();
         };
 
         window.renderTimelineYears = function() {
             const years = [...new Set(appData.map(item => item.date.substring(0, 4)))].sort().reverse();
-            let html = `<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Timeline</h2></div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">`;
+            let html = '<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Timeline</h2></div>' +
+                        '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
             years.forEach(year => {
                 const count = appData.filter(i => i.date.startsWith(year)).length;
-                html += `<div class="border border-gray-100 p-12 bg-white list-item-hover transition-all cursor-pointer flex justify-between items-center group" onclick="renderTimelineMonths('${year}')">
-                            <span class="serif text-7xl font-bold tracking-tighter">${year}</span>
-                            <div class="text-right"><p class="text-[10px] uppercase font-bold tracking-widest opacity-40">Archive</p><p class="text-2xl font-light">${count} Works</p></div>
-                         </div>`;
+                html += '<div class="border border-gray-100 p-12 bg-white list-item-hover transition-all cursor-pointer flex justify-between items-center group" onclick="renderTimelineMonths(\'' + year + '\')">' +
+                            '<span class="serif text-7xl font-bold tracking-tighter">' + year + '</span>' +
+                            '<div class="text-right"><p class="text-[10px] uppercase font-bold tracking-widest opacity-40">Archive</p><p class="text-2xl font-light">' + count + ' Works</p></div>' +
+                         '</div>';
             });
-            contentArea.innerHTML = html + `</div>`;
+            contentArea.innerHTML = html + '</div>';
             lucideCreateIcons();
         };
 
         window.renderTimelineMonths = function(year) {
             const months = [...new Set(appData.filter(i => i.date.startsWith(year)).map(i => i.date.substring(5, 7)))].sort().reverse();
             const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            let html = `<div class="mb-12 flex items-baseline gap-4 border-b border-gray-100 pb-4 flex-wrap">
-                            <h2 class="serif text-2xl tracking-tighter cursor-pointer opacity-40 hover:opacity-100 transition-opacity" onclick="renderTimelineYears()">← Timeline</h2>
-                            <span class="text-gray-200">/</span>
-                            <span class="serif text-3xl font-bold">${year}</span>
-                            <button class="ml-auto text-[9px] underline" onclick="renderTimelineYears()">Back to years</button>
-                        </div>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">`;
+            let html = '<div class="mb-12 flex items-baseline gap-4 border-b border-gray-100 pb-4 flex-wrap">' +
+                            '<h2 class="serif text-2xl tracking-tighter cursor-pointer opacity-40 hover:opacity-100 transition-opacity" onclick="renderTimelineYears()">← Timeline</h2>' +
+                            '<span class="text-gray-200">/</span>' +
+                            '<span class="serif text-3xl font-bold">' + year + '</span>' +
+                            '<button class="ml-auto text-[9px] underline" onclick="renderTimelineYears()">Back to years</button>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-2 md:grid-cols-4 gap-6">';
             months.forEach(m => {
-                const count = appData.filter(i => i.date.startsWith(`${year}-${m}`)).length;
-                html += `<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender('month', '${year}-${m}')">
-                            <p class="serif text-3xl">${monthNames[parseInt(m)-1]}</p>
-                            <p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">${count} Items</p>
-                         </div>`;
+                const count = appData.filter(i => i.date.startsWith(year + '-' + m)).length;
+                html += '<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender(\'month\', \'' + year + '-' + m + '\')">' +
+                            '<p class="serif text-3xl">' + monthNames[parseInt(m)-1] + '</p>' +
+                            '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' Items</p>' +
+                         '</div>';
             });
-            contentArea.innerHTML = html + `</div>`;
+            contentArea.innerHTML = html + '</div>';
             lucideCreateIcons();
         };
 
         window.renderFolders = function(type) {
             const vals = [...new Set(appData.map(item => item[type]))];
-            let html = `<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">${type}s</h2></div>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">`;
+            let html = '<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">' + type + 's</h2></div>' +
+                        '<div class="grid grid-cols-2 md:grid-cols-4 gap-6">';
             vals.forEach(val => {
                 const count = appData.filter(i => i[type] === val).length;
-                html += `<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender('${type}', '${val}')">
-                            <p class="serif text-2xl">${escapeHtml(val)}</p>
-                            <p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">${count} Items</p>
-                         </div>`;
+                html += '<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender(\'' + type + '\', \'' + val + '\')">' +
+                            '<p class="serif text-2xl">' + escapeHtml(val) + '</p>' +
+                            '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' Items</p>' +
+                         '</div>';
             });
-            contentArea.innerHTML = html + `</div>`;
+            contentArea.innerHTML = html + '</div>';
             lucideCreateIcons();
         };
 
         window.applyFilterAndRender = function(type, value) {
-            currentFilter = { type, value };
+            currentFilter = { type: type, value: value };
             currentSearch = '';
             searchInput.value = '';
             currentView = 'gallery';
@@ -425,38 +446,36 @@
             if (!item) return;
             const modal = document.getElementById('imageModal');
             document.getElementById('modalImg').src = item.preview || item.thumb;
-            document.getElementById('modalImg').alt = `${item.char} from ${item.work}, hand-drawn illustration`;
+            document.getElementById('modalImg').alt = item.char + ' from ' + item.work;
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
-            const getCount = (type, val) => countIndex[type].get(val) || 0;
-            document.getElementById('modalDetailContent').innerHTML = `
-                <h2 class="serif text-5xl font-bold mb-12 tracking-tighter leading-none italic text-gray-900 border-b-2 border-black pb-8">${escapeHtml(item.work)}</h2>
-                <div class="space-y-8 text-[11px] font-bold uppercase tracking-[0.15em]">
-                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('album', '${item.album}')">
-                        <span class="text-gray-300 group-hover:text-black italic">/ Album</span>
-                        <span class="text-black">${escapeHtml(item.album)} (${getCount('album', item.album)})</span>
-                    </div>
-                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('work', '${item.work}')">
-                        <span class="text-gray-300 group-hover:text-black italic">/ Work</span>
-                        <span class="text-black">${escapeHtml(item.work)} (${getCount('work', item.work)})</span>
-                    </div>
-                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('char', '${item.char}')">
-                        <span class="text-gray-300 group-hover:text-black italic">/ Character</span>
-                        <span class="text-black">${escapeHtml(item.char)} (${getCount('char', item.char)})</span>
-                    </div>
-                    <div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose('city', '${item.city}')">
-                        <span class="text-gray-300 group-hover:text-black italic">/ Location</span>
-                        <span class="text-black">${escapeHtml(item.city)} (${getCount('city', item.city)})</span>
-                    </div>
-                    <div class="flex justify-between items-center border-b border-gray-100 pb-2">
-                        <span class="text-gray-300 italic">/ Date</span>
-                        <span class="text-black">${item.date}</span>
-                    </div>
-                </div>
-                <p class="mt-16 text-[10px] text-gray-400 leading-relaxed font-medium uppercase tracking-widest">
-                    Captured on NAS Gallery System. AI Tagged. Original preserved in hi-res storage.
-                </p>`;
+            const getCount = function(type, val) { return countIndex[type].get(val) || 0; };
+            document.getElementById('modalDetailContent').innerHTML =
+                '<h2 class="serif text-5xl font-bold mb-12 tracking-tighter leading-none italic text-gray-900 border-b-2 border-black pb-8">' + escapeHtml(item.work) + '</h2>' +
+                '<div class="space-y-8 text-[11px] font-bold uppercase tracking-[0.15em]">' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'album\', \'' + item.album + '\')">' +
+                        '<span class="text-gray-300 group-hover:text-black italic">/ Album</span>' +
+                        '<span class="text-black">' + escapeHtml(item.album) + ' (' + getCount('album', item.album) + ')</span>' +
+                    '</div>' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'work\', \'' + item.work + '\')">' +
+                        '<span class="text-gray-300 group-hover:text-black italic">/ Work</span>' +
+                        '<span class="text-black">' + escapeHtml(item.work) + ' (' + getCount('work', item.work) + ')</span>' +
+                    '</div>' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'char\', \'' + item.char + '\')">' +
+                        '<span class="text-gray-300 group-hover:text-black italic">/ Character</span>' +
+                        '<span class="text-black">' + escapeHtml(item.char) + ' (' + getCount('char', item.char) + ')</span>' +
+                    '</div>' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'city\', \'' + item.city + '\')">' +
+                        '<span class="text-gray-300 group-hover:text-black italic">/ Location</span>' +
+                        '<span class="text-black">' + escapeHtml(item.city) + ' (' + getCount('city', item.city) + ')</span>' +
+                    '</div>' +
+                    '<div class="flex justify-between items-center border-b border-gray-100 pb-2">' +
+                        '<span class="text-gray-300 italic">/ Date</span>' +
+                        '<span class="text-black">' + item.date + '</span>' +
+                    '</div>' +
+                '</div>' +
+                '<p class="mt-16 text-[10px] text-gray-400 leading-relaxed font-medium uppercase tracking-widest">Captured on NAS Gallery System. AI Tagged.</p>';
             lucideCreateIcons();
         };
 
@@ -470,7 +489,7 @@
             document.body.style.overflow = 'auto';
         };
 
-        window.addEventListener('keydown', (e) => {
+        window.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 const modal = document.getElementById('imageModal');
                 if (!modal.classList.contains('hidden')) closeModal();
@@ -491,19 +510,18 @@
         function initDarkMode() {
             const isDark = localStorage.getItem('darkMode') === 'true';
             if (isDark) document.body.classList.add('dark');
-            darkToggle.addEventListener('click', () => {
+            darkToggle.addEventListener('click', function() {
                 document.body.classList.toggle('dark');
                 localStorage.setItem('darkMode', document.body.classList.contains('dark'));
             });
         }
 
-        window.addEventListener('scroll', () => {
+        window.addEventListener('scroll', function() {
             if (window.scrollY > 500) backTop.classList.add('visible');
             else backTop.classList.remove('visible');
         });
 
-        uploadBtn.addEventListener('click', () => {
-            // 检查登录状态
+        uploadBtn.addEventListener('click', function() {
             const token = localStorage.getItem('token');
             if (!token) {
                 window.location.href = '/login';
@@ -512,8 +530,21 @@
             }
         });
 
-        function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
-        function lucideCreateIcons() { if(window.lucide) lucide.createIcons(); }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, function(m) {
+                if(m === '&') return '&amp;';
+                if(m === '<') return '&lt;';
+                if(m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function lucideCreateIcons() {
+            if(window.lucide && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
 
         async function init() {
             initDarkMode();
@@ -522,6 +553,7 @@
             await loadImages();
             lucideCreateIcons();
         }
+
         window.onload = init;
     </script>
 </body>
