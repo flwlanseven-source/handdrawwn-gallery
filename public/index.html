@@ -454,10 +454,6 @@
             document.getElementById('modalDetailContent').innerHTML =
                 '<h2 class="serif text-5xl font-bold mb-12 tracking-tighter leading-none italic text-gray-900 border-b-2 border-black pb-8">' + escapeHtml(item.work) + '</h2>' +
                 '<div class="space-y-8 text-[11px] font-bold uppercase tracking-[0.15em]">' +
-                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'album\', \'' + item.album + '\')">' +
-                        '<span class="text-gray-300 group-hover:text-black italic">/ Album</span>' +
-                        '<span class="text-black">' + escapeHtml(item.album) + ' (' + getCount('album', item.album) + ')</span>' +
-                    '</div>' +
                     '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'work\', \'' + item.work + '\')">' +
                         '<span class="text-gray-300 group-hover:text-black italic">/ Work</span>' +
                         '<span class="text-black">' + escapeHtml(item.work) + ' (' + getCount('work', item.work) + ')</span>' +
