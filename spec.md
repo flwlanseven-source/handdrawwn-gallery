@@ -6,7 +6,7 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 1.2
+**版本**: 1.3
 **状态**: ✅ Phase 1-3 已完成，Phase 4 进行中
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
@@ -14,11 +14,12 @@
 
 ## 0. 已确认事项 (2026-04-09)
 
-| 事项 | 决策 |
-| :--- | :--- |
-| **AI API** | ✅ 已配置 - 硅基流动 `Qwen/Qwen2.5-VL-72B-Instruct` |
-| **相册逻辑** | ✅ 根据 tag 自动归类 |
-| **置顶规则** | ✅ 最多 10 张，排序：置顶 > 最新上传 |
+| 事项 | 决策 | 状态 |
+| :--- | :--- | :--- |
+| **AI API** | ✅ 已配置 - 硅基流动 `Qwen/Qwen2.5-VL-72B-Instruct` | 待填入有效 API Key |
+| **相册逻辑** | ✅ 根据 tag 自动归类 | 已完成 |
+| **置顶规则** | ✅ 最多 10 张，排序：置顶 > 最新上传 | 已完成 |
+| **Docker 部署** | ✅ docker-compose.yml + docker-compose.dev.yml | 已完成 |
 
 ---
 
@@ -128,6 +129,7 @@ CREATE TABLE image_tags (
 - **Debug Spec**: 
   - 检查 macOS Docker 挂载权限：确保 `./data` 目录可写。
   - 验证首个用户是否自动获得管理员权限。
+  - ✅ 已完成：Docker 镜像构建、容器启动、健康检查
 
 ### Phase 2: 图片流处理模块 (3 天)
 - **任务**: 集成 `Sharp`，实现上传 -> 原图存储 -> 缩略图生成。
@@ -150,10 +152,11 @@ CREATE TABLE image_tags (
 ## 6. 开发进度
 
 ### ✅ Phase 1: 环境搭建与基础认证 (已完成)
-- Docker Compose 基础结构
+- Docker Compose 配置（生产 + 开发模式）
 - SQLite 初始化
 - JWT 注册登录
 - 首个用户自动获得管理员权限
+- 健康检查端点 `/api/health`
 
 ### ✅ Phase 2: 图片流处理模块 (已完成)
 - 集成 `Sharp`
@@ -166,6 +169,7 @@ CREATE TABLE image_tags (
 - 临时 URL 生成与 JSON 结果解析
 - 相册根据 tag 自动归类
 - 异步队列处理 (2 秒轮询)
+- **注意**: 需要在 `.env` 中填入有效的 AI_API_KEY
 
 ### 🚧 Phase 4: 前端瀑布流与 UI 交互 (进行中)
 - Vue 3 + Vite 脚手架已完成
@@ -186,10 +190,14 @@ CREATE TABLE image_tags (
 
 ## 8. 下一步行动计划
 
-### 立即可做
-1. **Docker Compose 配置** - 创建容器化部署文件
+### ✅ 已完成
+1. **Docker Compose 配置** - 创建容器化部署文件（生产 + 开发模式）
+2. **健康检查修复** - 修复 `/api/health` 路由问题
+3. **测试验证** - 图片上传功能验证通过，AI 队列正常工作
+
+### 🚧 立即可做
+1. **AI API Key 配置** - 在 `.env` 中填入有效的硅基流动 API Key
 2. **前端 UI 完善** - 深色模式瀑布流、上传组件、图片详情 Modal
-3. **测试验证** - 上传测试、AI 识别端到端测试
 
 ### 功能增强 (可选)
 - 用户编辑标签/描述功能
