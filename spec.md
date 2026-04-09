@@ -174,11 +174,14 @@ CREATE TABLE image_tags (
 - Base64 图片编码与 JSON 结果解析
 - 相册根据 tag 自动归类
 - 异步队列处理 (2 秒轮询)
-- ✅ 测试验证：10 张测试图片 AI 识别成功
+- ✅ 测试验证：15 张测试图片 AI 识别成功
   - Lupin III (鲁邦三世)
   - Osomatsu-san (阿松)
   - Haikyuu!! (排球少年)
   - The Legend of Zelda (塞尔达传说)
+  - Black Butler (黑执事)
+  - Ne Zha (哪吒)
+  - One Piece (海贼王)
   - Original 手绘作品
 
 ### ✅ Phase 4: 前端 UI (已完成)
@@ -190,6 +193,7 @@ CREATE TABLE image_tags (
 - ✅ 导航视图（Gallery/Timeline/Works/Locations）
 - ✅ 详情 Modal 侧边栏
 - ✅ 合集数量显示和链接
+- ✅ 加载状态和错误处理
 
 ---
 
