@@ -1,26 +1,31 @@
-version: '3.8'
-
 services:
   handdrawn-gallery:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: handdrawn-gallery
+    restart: unless-stopped
     ports:
       - "3000:3000"
     volumes:
+      # 数据库持久化
       - ./data:/app/data
+      # 图片文件持久化
       - ./uploads:/app/uploads
+    env_file:
+      - .env
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - JWT_SECRET=${JWT_SECRET}
-      - AI_API_KEY=${AI_API_KEY}
-      - AI_API_ENDPOINT=${AI_API_ENDPOINT}
-      - AI_MODEL=${AI_MODEL}
-    restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 10s
+    networks:
+      - handdrawn-network
+
+networks:
+  handdrawn-network:
+    driver: bridge

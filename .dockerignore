@@ -8,3 +8,9 @@ data
 uploads
 .env
 .env.local
+.claude
+.devcontainer
+tests
+Dockerfile
+docker-compose.yml
+.dockerignore
