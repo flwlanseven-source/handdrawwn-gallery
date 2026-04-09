@@ -64,43 +64,58 @@ export class AIService {
     // 将图片转换为 Base64
     const base64Image = await this.imageToBase64(imagePath);
 
-    const response = await fetch(`${apiEndpoint}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: this.buildPrompt() },
-              { type: 'image_url', image_url: { url: base64Image } }
-            ]
-          }
-        ],
-        max_tokens: 500,
-        temperature: 0.1
-      })
-    });
+    // 添加超时控制（60 秒）
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`AI API error: ${response.status} - ${errorText}`);
-    }
-
-    const data = await response.json();
-    const content = data.choices[0].message.content;
-
-    // 解析 JSON 响应
     try {
-      // 移除可能的 markdown 代码块标记
-      const jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
-      return JSON.parse(jsonStr);
-    } catch (e) {
-      throw new Error(`Failed to parse AI response: ${content}`);
+      const response = await fetch(`${apiEndpoint}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: this.buildPrompt() },
+                { type: 'image_url', image_url: { url: base64Image } }
+              ]
+            }
+          ],
+          max_tokens: 500,
+          temperature: 0.1
+        }),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`AI API error: ${response.status} - ${errorText}`);
+      }
+
+      const data = await response.json();
+      const content = data.choices[0].message.content;
+
+      // 解析 JSON 响应
+      try {
+        // 移除可能的 markdown 代码块标记
+        const jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        throw new Error(`Failed to parse AI response: ${content}`);
+      }
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (error.name === 'AbortError') {
+        throw new Error('AI API request timeout (60s)');
+      }
+      throw error;
     }
   }
 

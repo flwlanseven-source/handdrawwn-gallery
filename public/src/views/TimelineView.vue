@@ -79,7 +79,9 @@ const galleryPath = computed(() => {
 const years = computed(() => {
   const yearCounts = {}
   images.value.forEach(img => {
-    const imgYear = new Date(img.created_at).getFullYear().toString()
+    // Use capture_date if available, fallback to created_at
+    const dateStr = img.capture_date || img.created_at
+    const imgYear = new Date(dateStr).getFullYear().toString()
     yearCounts[imgYear] = (yearCounts[imgYear] || 0) + 1
   })
 
@@ -98,7 +100,9 @@ const months = computed(() => {
   ]
 
   images.value.forEach(img => {
-    const imgDate = new Date(img.created_at)
+    // Use capture_date if available, fallback to created_at
+    const dateStr = img.capture_date || img.created_at
+    const imgDate = new Date(dateStr)
     if (imgDate.getFullYear().toString() === year.value) {
       const monthNum = (imgDate.getMonth() + 1).toString().padStart(2, '0')
       monthCounts[monthNum] = (monthCounts[monthNum] || 0) + 1
@@ -135,7 +139,11 @@ const fetchAllImages = async () => {
   try {
     const response = await fetch('/api/images?limit=1000')
     const data = await response.json()
-    images.value = data.images || []
+    // Add url property for template binding
+    images.value = (data.images || []).map(img => ({
+      ...img,
+      url: img.thumb_path
+    }))
   } catch (error) {
     console.error('Failed to fetch images:', error)
   } finally {

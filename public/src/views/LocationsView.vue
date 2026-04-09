@@ -60,7 +60,11 @@ const fetchAllImages = async () => {
   try {
     const response = await fetch('/api/images?limit=1000')
     const data = await response.json()
-    images.value = data.images || []
+    // Add url property for template binding
+    images.value = (data.images || []).map(img => ({
+      ...img,
+      url: img.thumb_path
+    }))
   } catch (error) {
     console.error('Failed to fetch images:', error)
   } finally {

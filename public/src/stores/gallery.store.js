@@ -33,7 +33,11 @@ export const useGalleryStore = defineStore('gallery', {
         }
 
         const response = await axios.get(`/api/images?${params}`)
-        this.images = response.data.images
+        // Add url property to each image for template binding
+        this.images = response.data.images.map(img => ({
+          ...img,
+          url: img.thumb_path
+        }))
         this.pagination = response.data.pagination
         this.currentFilter = filters.type ? filters : null
       } catch (error) {

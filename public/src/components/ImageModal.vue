@@ -13,9 +13,9 @@
           <h2 class="image-title">{{ image.title || 'Untitled' }}</h2>
 
           <div class="image-meta">
-            <div v-if="image.created_at" class="meta-item">
+            <div v-if="image.capture_date || image.created_at" class="meta-item">
               <span class="meta-label">Date</span>
-              <span class="meta-value">{{ formatDate(image.created_at) }}</span>
+              <span class="meta-value">{{ formatDate(image.capture_date || image.created_at) }}</span>
             </div>
 
             <div v-if="image.work" class="meta-item">
@@ -25,6 +25,7 @@
                 class="meta-link"
               >
                 {{ image.work }}
+                <span class="meta-count">({{ getCount('work', image.work) }})</span>
               </router-link>
             </div>
 
@@ -35,30 +36,19 @@
                 class="meta-link"
               >
                 {{ image.character }}
+                <span class="meta-count">({{ getCount('character', image.character) }})</span>
               </router-link>
             </div>
 
-            <div v-if="image.location" class="meta-item">
+            <div v-if="image.city" class="meta-item">
               <span class="meta-label">Location</span>
               <router-link
-                :to="`/filter/location/${encodeURIComponent(image.location)}`"
+                :to="`/filter/location/${encodeURIComponent(image.city)}`"
                 class="meta-link"
               >
-                {{ image.location }}
+                {{ image.city }}
+                <span class="meta-count">({{ getCount('city', image.city) }})</span>
               </router-link>
-            </div>
-
-            <div v-if="image.tags && image.tags.length > 0" class="meta-item">
-              <span class="meta-label">Tags</span>
-              <div class="tags-container">
-                <span
-                  v-for="tag in image.tags"
-                  :key="tag"
-                  class="tag"
-                >
-                  {{ tag }}
-                </span>
-              </div>
             </div>
           </div>
 
@@ -78,7 +68,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '../stores/auth.store'
 import { useGalleryStore } from '../stores/gallery.store'
 
@@ -93,6 +83,25 @@ const emit = defineEmits(['close', 'deleted'])
 
 const authStore = useAuthStore()
 const galleryStore = useGalleryStore()
+
+// 缓存所有图片数据用于计算合集数量
+const allImages = ref([])
+
+// 加载所有图片数据
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/images?limit=1000')
+    const data = await response.json()
+    allImages.value = data.images || []
+  } catch (error) {
+    console.error('Failed to fetch images for count:', error)
+  }
+})
+
+const getCount = (type, value) => {
+  if (!value) return 0
+  return allImages.value.filter(img => img[type] === value).length
+}
 
 const formatDate = (dateString) => {
   const date = new Date(dateString)
@@ -251,10 +260,19 @@ const handleDelete = async () => {
   text-decoration: underline;
   font-weight: 500;
   transition: color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .meta-link:hover {
   color: #666;
+}
+
+.meta-count {
+  color: #888;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .tags-container {

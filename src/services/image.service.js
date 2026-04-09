@@ -4,11 +4,90 @@ import { v4 as uuidv4 } from 'uuid';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
+import exif from 'exif-reader';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const UPLOADS_DIR = join(__dirname, '../../uploads');
 
 export class ImageService {
+  /**
+   * 从 EXIF 数据中提取拍摄日期和地点
+   */
+  static async extractExifData(imagePath) {
+    try {
+      const { metadata } = await sharp(imagePath).metadata();
+      if (!metadata || !metadata.exif) {
+        return null;
+      }
+
+      const exifData = exif(metadata.exif);
+      const result = {};
+
+      // 提取拍摄日期
+      if (exifData.tags?.DateTimeOriginal) {
+        result.captureDate = exifData.tags.DateTimeOriginal;
+      }
+
+      // 提取 GPS 坐标（如果有）
+      if (exifData.tags?.GPSLatitude && exifData.tags?.GPSLongitude) {
+        const lat = exifData.tags.GPSLatitude;
+        const lon = exifData.tags.GPSLongitude;
+        result.location = `${lat}, ${lon}`;
+      }
+
+      return result;
+    } catch (e) {
+      console.error('EXIF parsing error:', e.message);
+      return null;
+    }
+  }
+
+  /**
+   * 在图片上生成水印（拍摄日期和地点）
+   */
+  static async addWatermark(inputPath, outputPath, captureDate, location) {
+    if (!captureDate && !location) {
+      // 无需水印，直接复制
+      await sharp(inputPath).toFile(outputPath);
+      return;
+    }
+
+    const watermarkText = [captureDate, location].filter(Boolean).join(' • ');
+
+    // 创建 SVG 水印
+    const svgWatermark = `
+      <svg width="400" height="60" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .text {
+            fill: rgba(255, 255, 255, 0.9);
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+          }
+          .shadow {
+            fill: rgba(0, 0, 0, 0.5);
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+          }
+        </style>
+        <text x="395" y="45" text-anchor="end" class="shadow">${watermarkText}</text>
+        <text x="395" y="43" text-anchor="end" class="text">${watermarkText}</text>
+      </svg>
+    `;
+
+    const watermarkBuffer = Buffer.from(svgWatermark);
+
+    // 合成水印
+    await sharp(inputPath)
+      .composite([{
+        input: watermarkBuffer,
+        gravity: 'southeast',
+        blend: 'overlay'
+      }])
+      .toFile(outputPath);
+  }
+
   static async processImage(originalPath, userId, metadata = {}) {
     const imageId = uuidv4();
     // Get extension from original filename or default to jpg
@@ -29,28 +108,30 @@ export class ImageService {
     // 移动原图
     await fs.rename(originalPath, originalDest);
 
-    // 生成缩略图 (宽度 400px)
+    // 解析 EXIF 数据
+    let captureDate = metadata.captureDate || null;
+    let location = metadata.city || null;
+
+    try {
+      const exifData = await this.extractExifData(originalDest);
+      if (exifData) {
+        if (exifData.captureDate && !captureDate) {
+          captureDate = exifData.captureDate;
+        }
+        // 如果有 GPS 坐标，可以在这里转换为地点名称（需要反向地理编码）
+      }
+    } catch (e) {
+      // 忽略 EXIF 解析错误
+    }
+
+    // 生成缩略图 (宽度 400px) - 无水印
     await sharp(originalDest)
       .resize(400, null, { fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: 80 })
       .toFile(thumbDest);
 
-    // 生成预览图 (宽度 1200px)
-    await sharp(originalDest)
-      .resize(1200, null, { fit: 'inside', withoutEnlargement: true })
-      .jpeg({ quality: 85 })
-      .toFile(previewDest);
-
-    // 解析 EXIF 日期（如果有）
-    let captureDate = metadata.captureDate || null;
-    try {
-      const imageMetadata = await sharp(originalDest).metadata();
-      if (imageMetadata.exif) {
-        // EXIF 解析可以在这里扩展
-      }
-    } catch (e) {
-      // 忽略 EXIF 解析错误
-    }
+    // 生成预览图 (宽度 1200px) - 带水印
+    await this.addWatermark(originalDest, previewDest, captureDate, location);
 
     // 写入数据库
     const db = getDatabase();

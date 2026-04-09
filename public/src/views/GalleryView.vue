@@ -16,10 +16,6 @@
             <img :src="image.url" :alt="image.title" loading="lazy" />
             <div v-if="image.is_pinned" class="pinned-tag">Pinned</div>
           </div>
-          <div class="image-info">
-            <span class="image-title">{{ image.title || 'Untitled' }}</span>
-            <span class="image-date">{{ formatDate(image.created_at) }}</span>
-          </div>
         </div>
       </div>
 
@@ -209,23 +205,6 @@ onMounted(() => {
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 600;
-}
-
-.image-info {
-  padding: 0.75rem;
-  background: white;
-}
-
-.image-title {
-  display: block;
-  font-weight: 500;
-  margin-bottom: 0.25rem;
-  color: var(--ink-black);
-}
-
-.image-date {
-  font-size: 0.75rem;
-  color: #888;
 }
 
 .no-images {
