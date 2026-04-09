@@ -6,7 +6,12 @@ export class AIService {
    * 将图片文件转换为 Base64 编码
    */
   static async imageToBase64(imagePath) {
-    const fullPath = imagePath.startsWith('/') ? process.cwd() + imagePath : imagePath;
+    // 处理路径：如果是相对路径（不以 / 开头），加上 process.cwd()
+    // 如果是以 /uploads 开头，替换为 /app/uploads
+    const fullPath = imagePath.startsWith('/uploads')
+      ? process.cwd() + imagePath
+      : imagePath;
+
     const imageData = await fs.readFile(fullPath);
     const base64 = imageData.toString('base64');
 

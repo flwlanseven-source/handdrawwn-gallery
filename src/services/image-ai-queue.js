@@ -29,5 +29,8 @@ export async function processAIQueue() {
 
 // 启动后台处理循环
 setInterval(() => {
-  processAIQueue().catch(console.error);
+  console.log(`AI Queue: length=${aiQueue.length}, isProcessing=${isProcessing}`);
+  processAIQueue().catch((err) => {
+    console.error('AI Queue error:', err);
+  });
 }, 2000);
