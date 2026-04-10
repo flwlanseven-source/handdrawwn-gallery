@@ -1,3 +1,8 @@
+/**
+ * 认证中间件测试
+ * 测试 JWT 认证和管理员权限
+ */
+
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import request from 'supertest';
@@ -12,13 +17,14 @@ describe('Auth Middleware', () => {
   let app;
   let token;
   let adminToken;
+  let expiredToken;
 
   before(async () => {
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = 'test-secret-key';
     initDatabase();
 
-    // 清理数据库，确保当前测试的用户是第一个
+    // 清理数据库
     const db = getDatabase();
     db.exec('DELETE FROM users');
 
@@ -31,6 +37,9 @@ describe('Auth Middleware', () => {
     const regularUser = await UserService.validateUser('regularuser', 'password123');
     token = jwt.sign({ userId: regularUser.id, username: 'regularuser' }, process.env.JWT_SECRET);
 
+    // 创建过期 token
+    expiredToken = jwt.sign({ userId: regularUser.id, username: 'regularuser' }, 'wrong-secret');
+
     app = express();
     app.use(express.json());
     app.get('/protected', authMiddleware, (req, res) => res.json({ user: req.user }));
@@ -41,31 +50,77 @@ describe('Auth Middleware', () => {
     closeDatabase();
   });
 
-  it('should reject request without token', async () => {
-    const res = await request(app).get('/protected');
-    assert.strictEqual(res.status, 401);
+  describe('authMiddleware', () => {
+    it('should reject request without authorization header', async () => {
+      const res = await request(app).get('/protected');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'No token provided');
+    });
+
+    it('should reject request with invalid authorization format', async () => {
+      const res = await request(app)
+        .get('/protected')
+        .set('Authorization', 'InvalidFormat');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'No token provided');
+    });
+
+    it('should reject request with invalid token', async () => {
+      const res = await request(app)
+        .get('/protected')
+        .set('Authorization', 'Bearer invalid-token');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'Invalid token');
+    });
+
+    it('should reject request with token signed by wrong secret', async () => {
+      const res = await request(app)
+        .get('/protected')
+        .set('Authorization', `Bearer ${expiredToken}`);
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'Invalid token');
+    });
+
+    it('should accept request with valid token', async () => {
+      const res = await request(app)
+        .get('/protected')
+        .set('Authorization', `Bearer ${token}`);
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.user);
+      assert.strictEqual(res.body.user.username, 'regularuser');
+    });
+
+    it('should include user info in request', async () => {
+      const res = await request(app)
+        .get('/protected')
+        .set('Authorization', `Bearer ${token}`);
+
+      assert.ok(res.body.user.id);
+      assert.ok(res.body.user.username);
+      assert.strictEqual(res.body.user.username, 'regularuser');
+    });
   });
 
-  it('should accept request with valid token', async () => {
-    const res = await request(app)
-      .get('/protected')
-      .set('Authorization', `Bearer ${token}`);
-    assert.strictEqual(res.status, 200);
-    assert.ok(res.body.user);
-  });
+  describe('adminMiddleware', () => {
+    it('should reject non-admin user without auth', async () => {
+      const res = await request(app).get('/admin-only');
+      assert.strictEqual(res.status, 401);
+    });
 
-  it('should reject non-admin user from admin route', async () => {
-    const res = await request(app)
-      .get('/admin-only')
-      .set('Authorization', `Bearer ${token}`);
-    assert.strictEqual(res.status, 403);
-  });
+    it('should reject non-admin user with valid token', async () => {
+      const res = await request(app)
+        .get('/admin-only')
+        .set('Authorization', `Bearer ${token}`);
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.body.error, 'Admin access required');
+    });
 
-  it('should allow admin user to admin route', async () => {
-    const res = await request(app)
-      .get('/admin-only')
-      .set('Authorization', `Bearer ${adminToken}`);
-    assert.strictEqual(res.status, 200);
-    assert.strictEqual(res.body.admin, true);
+    it('should allow admin user with valid token', async () => {
+      const res = await request(app)
+        .get('/admin-only')
+        .set('Authorization', `Bearer ${adminToken}`);
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.admin, true);
+    });
   });
 });

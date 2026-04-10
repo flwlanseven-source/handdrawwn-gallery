@@ -15,7 +15,7 @@ export class ImageService {
    */
   static async extractExifData(imagePath) {
     try {
-      const { metadata } = await sharp(imagePath).metadata();
+      const metadata = await sharp(imagePath).metadata();
       if (!metadata || !metadata.exif) {
         return null;
       }
@@ -23,40 +23,72 @@ export class ImageService {
       const exifData = exif(metadata.exif);
       const result = {};
 
-      // 提取拍摄日期
-      if (exifData.tags?.DateTimeOriginal) {
-        // 格式化日期为 YYYY-MM-DD
-        const dateStr = exifData.tags.DateTimeOriginal.toString();
-        // EXIF 日期格式： "2024:03:20 14:30:00"
-        const match = dateStr.match(/(\d{4}):(\d{2}):(\d{2})/);
-        if (match) {
-          result.captureDate = `${match[1]}-${match[2]}-${match[3]}`;
+      // 提取拍摄日期 - 优先使用 DateTimeOriginal，其次 CreateDate，最后 DateTime
+      const photoTags = exifData.Photo || {};
+      const imageTags = exifData.Image || {};
+
+      let dateTimeStr = null;
+
+      if (photoTags.DateTimeOriginal) {
+        dateTimeStr = photoTags.DateTimeOriginal;
+      } else if (photoTags.CreateDate) {
+        dateTimeStr = photoTags.CreateDate;
+      } else if (imageTags.DateTime) {
+        dateTimeStr = imageTags.DateTime;
+      }
+
+      if (dateTimeStr) {
+        // 处理日期字符串，提取 YYYY-MM-DD
+        const date = new Date(dateTimeStr);
+        if (!isNaN(date.getTime())) {
+          result.captureDate = date.toISOString().split('T')[0];
+        } else {
+          // 尝试解析 "YYYY:MM:DD HH:MM:SS" 格式
+          const match = String(dateTimeStr).match(/(\d{4}):(\d{2}):(\d{2})/);
+          if (match) {
+            result.captureDate = `${match[1]}-${match[2]}-${match[3]}`;
+          }
         }
       }
 
       // 提取 GPS 坐标（如果有）
-      if (exifData.tags?.GPSLatitude && exifData.tags?.GPSLongitude) {
-        const lat = exifData.tags.GPSLatitude;
-        const lon = exifData.tags.GPSLongitude;
-        const latRef = exifData.tags.GPSLatitudeRef || 'N';
-        const lonRef = exifData.tags.GPSLongitudeRef || 'E';
+      const gpsTags = exifData.GPSInfo || {};
+
+      if (gpsTags.GPSLatitude && gpsTags.GPSLongitude) {
+        const lat = gpsTags.GPSLatitude;
+        const lon = gpsTags.GPSLongitude;
+        const latRef = gpsTags.GPSLatitudeRef || 'N';
+        const lonRef = gpsTags.GPSLongitudeRef || 'E';
 
         // 转换 GPS 坐标为十进制度数
-        const latDecimal = lat[0] + lat[1] / 60 + lat[2] / 3600;
-        const lonDecimal = lon[0] + lon[1] / 60 + lon[2] / 3600;
+        const latDecimal = this.convertGpsToDecimal(lat);
+        const lonDecimal = this.convertGpsToDecimal(lon);
 
         result.gpsLat = latRef === 'S' ? -latDecimal : latDecimal;
         result.gpsLon = lonRef === 'W' ? -lonDecimal : lonDecimal;
       }
-
-      // 提取城市信息（从 GPS 反向地理编码，需要外部 API）
-      // 这里可以扩展调用 Google Maps 或 OpenStreetMap API
 
       return result;
     } catch (e) {
       console.error('EXIF parsing error:', e.message);
       return null;
     }
+  }
+
+  /**
+   * 将 GPS 坐标从度分秒转换为十进制
+   */
+  static convertGpsToDecimal(gpsCoord) {
+    if (!gpsCoord) return 0;
+
+    if (Array.isArray(gpsCoord) && gpsCoord.length >= 3) {
+      const degrees = typeof gpsCoord[0] === 'object' ? gpsCoord[0].numerator / gpsCoord[0].denominator : gpsCoord[0];
+      const minutes = typeof gpsCoord[1] === 'object' ? gpsCoord[1].numerator / gpsCoord[1].denominator : gpsCoord[1];
+      const seconds = typeof gpsCoord[2] === 'object' ? gpsCoord[2].numerator / gpsCoord[2].denominator : gpsCoord[2];
+      return degrees + minutes / 60 + seconds / 3600;
+    }
+
+    return typeof gpsCoord === 'number' ? gpsCoord : 0;
   }
 
   /**

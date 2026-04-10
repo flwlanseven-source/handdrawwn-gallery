@@ -1,3 +1,8 @@
+/**
+ * 认证路由测试
+ * 测试登录、注册功能
+ */
+
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import request from 'supertest';
@@ -24,51 +29,138 @@ describe('Auth Routes', () => {
     closeDatabase();
   });
 
-  it('should register first user as admin', async () => {
-    const res = await request(app)
-      .post('/api/auth/register')
-      .send({ username: 'admin', password: 'password123' });
+  describe('POST /api/auth/register', () => {
+    it('should register first user as admin', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'admin', password: 'password123' });
 
-    assert.strictEqual(res.status, 201);
-    assert.ok(res.body.token);
-    assert.strictEqual(res.body.user.username, 'admin');
-    assert.strictEqual(res.body.user.isAdmin, true);
+      assert.strictEqual(res.status, 201);
+      assert.ok(res.body.token);
+      assert.strictEqual(res.body.user.username, 'admin');
+      assert.strictEqual(res.body.user.isAdmin, true);
+    });
+
+    it('should reject duplicate username', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'admin', password: 'password456' });
+
+      assert.strictEqual(res.status, 409);
+      assert.strictEqual(res.body.error, 'Username already exists');
+    });
+
+    it('should reject short username (less than 3 chars)', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'ab', password: 'password123' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username must be 3-20 characters');
+    });
+
+    it('should reject long username (more than 20 chars)', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'abcdefghijklmnopqrstuvwxyz', password: 'password123' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username must be 3-20 characters');
+    });
+
+    it('should reject short password (less than 6 chars)', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'testuser', password: '12345' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Password must be at least 6 characters');
+    });
+
+    it('should reject missing username', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ password: 'password123' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username and password required');
+    });
+
+    it('should reject missing password', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ username: 'testuser' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username and password required');
+    });
   });
 
-  it('should reject duplicate username', async () => {
-    const res = await request(app)
-      .post('/api/auth/register')
-      .send({ username: 'admin', password: 'password456' });
+  describe('POST /api/auth/login', () => {
+    before(async () => {
+      // 确保有测试用户
+      try {
+        await request(app)
+          .post('/api/auth/register')
+          .send({ username: 'loginuser', password: 'loginpass123' });
+      } catch (e) {
+        // 用户可能已存在，忽略
+      }
+    });
 
-    assert.strictEqual(res.status, 409);
-    assert.strictEqual(res.body.error, 'Username already exists');
-  });
+    it('should login with valid credentials', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'loginuser', password: 'loginpass123' });
 
-  it('should reject weak password', async () => {
-    const res = await request(app)
-      .post('/api/auth/register')
-      .send({ username: 'testuser', password: '123' });
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.token);
+      assert.strictEqual(res.body.user.username, 'loginuser');
+    });
 
-    assert.strictEqual(res.status, 400);
-    assert.strictEqual(res.body.error, 'Password must be at least 6 characters');
-  });
+    it('should reject invalid username', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'nonexistent', password: 'anypassword' });
 
-  it('should login with valid credentials', async () => {
-    const res = await request(app)
-      .post('/api/auth/login')
-      .send({ username: 'admin', password: 'password123' });
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'Invalid credentials');
+    });
 
-    assert.strictEqual(res.status, 200);
-    assert.ok(res.body.token);
-    assert.strictEqual(res.body.user.isAdmin, true);
-  });
+    it('should reject invalid password', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'loginuser', password: 'wrongpassword' });
 
-  it('should reject invalid credentials', async () => {
-    const res = await request(app)
-      .post('/api/auth/login')
-      .send({ username: 'admin', password: 'wrongpassword' });
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'Invalid credentials');
+    });
 
-    assert.strictEqual(res.status, 401);
-    assert.strictEqual(res.body.error, 'Invalid credentials');
+    it('should reject missing username', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ password: 'anypassword' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username and password required');
+    });
+
+    it('should reject missing password', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'loginuser' });
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username and password required');
+    });
+
+    it('should reject empty request body', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .send({});
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'Username and password required');
+    });
   });
 });

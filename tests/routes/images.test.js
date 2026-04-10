@@ -1,3 +1,8 @@
+/**
+ * 图片路由测试
+ * 测试图片上传、查询、更新、删除等功能
+ */
+
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import request from 'supertest';
@@ -12,54 +17,286 @@ import imagesRoutes from '../../src/routes/images.routes.js';
 describe('Images Routes', () => {
   let app;
   let token;
+  let adminToken;
+  let testImage;
 
   before(async () => {
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = 'test-secret-key';
     initDatabase();
 
+    // 清理数据库
+    const db = getDatabase();
+    db.exec('DELETE FROM image_tags');
+    db.exec('DELETE FROM images');
+    db.exec('DELETE FROM users');
+
     app = express();
     app.use(express.json());
     app.use('/api/auth', authRoutes);
     app.use('/api/images', imagesRoutes);
 
-    // 创建测试用户并登录
+    // 创建测试用户
     await UserService.createUser('testuser', 'password123');
     const user = await UserService.validateUser('testuser', 'password123');
     token = jwt.sign({ userId: user.id, username: 'testuser' }, process.env.JWT_SECRET);
+
+    // 创建管理员用户
+    await UserService.createUser('adminuser', 'adminpass123');
+    const admin = await UserService.validateUser('adminuser', 'adminpass123');
+    adminToken = jwt.sign({ userId: admin.id, username: 'adminuser' }, process.env.JWT_SECRET);
+
+    // 准备测试图片（1x1 像素 PNG）
+    testImage = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64'
+    );
   });
 
   after(() => {
     closeDatabase();
   });
 
-  it('should get empty images list', async () => {
-    const res = await request(app).get('/api/images');
-    assert.strictEqual(res.status, 200);
-    assert.ok(res.body.images);
-    assert.strictEqual(res.body.images.length, 0);
+  describe('GET /api/images', () => {
+    it('should return images list with pagination', async () => {
+      const res = await request(app).get('/api/images');
+
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.images);
+      assert.ok(res.body.pagination);
+      assert.ok(typeof res.body.pagination.page === 'number');
+      assert.ok(typeof res.body.pagination.limit === 'number');
+      assert.ok(typeof res.body.pagination.total === 'number');
+    });
+
+    it('should support custom page and limit', async () => {
+      const res = await request(app).get('/api/images?page=2&limit=20');
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.pagination.page, 2);
+      assert.strictEqual(res.body.pagination.limit, 20);
+    });
+
+    it('should support filtering by type and value', async () => {
+      const res = await request(app).get('/api/images?type=work&value=Test');
+
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.images);
+    });
   });
 
-  it('should reject upload without auth', async () => {
-    const res = await request(app)
-      .post('/api/images')
-      .attach('image', Buffer.from('test'));
-    assert.strictEqual(res.status, 401);
+  describe('POST /api/images (Upload)', () => {
+    it('should reject upload without authorization', async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .attach('image', testImage, 'test.png');
+
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'No token provided');
+    });
+
+    it('should reject upload with invalid token', async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', 'Bearer invalid-token')
+        .attach('image', testImage, 'test.png');
+
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'Invalid token');
+    });
+
+    it('should reject upload without image file', async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`);
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'No image file provided');
+    });
+
+    it('should accept upload with valid auth', async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImage, 'test.png');
+
+      assert.strictEqual(res.status, 202);
+      assert.ok(res.body.image);
+      assert.ok(res.body.image.id);
+      assert.ok(res.body.image.thumbPath);
+      assert.ok(res.body.image.previewPath);
+      assert.strictEqual(res.body.image.aiStatus, 'pending');
+    });
+
+    it('should accept upload with title', async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .field('title', 'Test Artwork')
+        .attach('image', testImage, 'test.png');
+
+      assert.strictEqual(res.status, 202);
+      assert.strictEqual(res.body.message, 'Image uploaded successfully, AI processing queued');
+    });
   });
 
-  it('should accept upload with valid auth', async () => {
-    // 创建一个测试图片
-    const testImage = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-      'base64'
-    );
+  describe('GET /api/images/:id', () => {
+    let imageId;
 
-    const res = await request(app)
-      .post('/api/images')
-      .set('Authorization', `Bearer ${token}`)
-      .attach('image', testImage, 'test.png');
+    before(async () => {
+      // 创建测试图片
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImage, 'test.png');
 
-    assert.strictEqual(res.status, 202);
-    assert.ok(res.body.image.id);
+      imageId = res.body.image.id;
+    });
+
+    it('should get image by id', async () => {
+      const res = await request(app).get(`/api/images/${imageId}`);
+
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.id);
+      assert.ok(res.body.file_path);
+      assert.ok(res.body.thumb_path);
+    });
+
+    it('should return 404 for non-existent image', async () => {
+      const res = await request(app).get('/api/images/99999');
+
+      assert.strictEqual(res.status, 404);
+      assert.strictEqual(res.body.error, 'Image not found');
+    });
+  });
+
+  describe('PUT /api/images/:id', () => {
+    let imageId;
+
+    before(async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImage, 'test.png');
+
+      imageId = res.body.image.id;
+    });
+
+    it('should update image title', async () => {
+      const res = await request(app)
+        .put(`/api/images/${imageId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'Updated Title' });
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.message, 'Image updated');
+    });
+
+    it('should reject update without auth', async () => {
+      const res = await request(app)
+        .put(`/api/images/${imageId}`)
+        .send({ title: 'Hacked Title' });
+
+      assert.strictEqual(res.status, 401);
+    });
+
+    it('should return 404 for non-existent image', async () => {
+      const res = await request(app)
+        .put('/api/images/99999')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'Test' });
+
+      assert.strictEqual(res.status, 404);
+      assert.strictEqual(res.body.error, 'Image not found');
+    });
+  });
+
+  describe('POST /api/images/:id/pin', () => {
+    let imageId;
+
+    before(async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImage, 'test.png');
+
+      imageId = res.body.image.id;
+    });
+
+    it('should reject pin without auth', async () => {
+      const res = await request(app)
+        .post(`/api/images/${imageId}/pin`)
+        .send({ isPinned: true });
+
+      assert.strictEqual(res.status, 401);
+    });
+
+    it('should reject non-admin user from pinning', async () => {
+      const res = await request(app)
+        .post(`/api/images/${imageId}/pin`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ isPinned: true });
+
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.body.error, 'Only admins can pin images');
+    });
+
+    it('should allow admin to pin image', async () => {
+      const res = await request(app)
+        .post(`/api/images/${imageId}/pin`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ isPinned: true });
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.message, 'Image pinned status updated');
+    });
+
+    it('should allow admin to unpin image', async () => {
+      const res = await request(app)
+        .post(`/api/images/${imageId}/pin`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ isPinned: false });
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.message, 'Image pinned status updated');
+    });
+  });
+
+  describe('DELETE /api/images/:id', () => {
+    let imageId;
+
+    before(async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImage, 'test.png');
+
+      imageId = res.body.image.id;
+    });
+
+    it('should reject delete without auth', async () => {
+      const res = await request(app)
+        .delete(`/api/images/${imageId}`);
+
+      assert.strictEqual(res.status, 401);
+    });
+
+    it('should delete image', async () => {
+      const res = await request(app)
+        .delete(`/api/images/${imageId}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.message, 'Image deleted');
+    });
+
+    it('should return 404 for deleted image', async () => {
+      const res = await request(app)
+        .delete(`/api/images/${imageId}`)
+        .set('Authorization', `Bearer ${token}`);
+
+      assert.strictEqual(res.status, 404);
+      assert.strictEqual(res.body.error, 'Image not found');
+    });
   });
 });
