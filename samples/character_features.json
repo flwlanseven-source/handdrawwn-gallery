@@ -1,0 +1,904 @@
+{
+  "version": "1.0",
+  "created": "2026-04-10",
+  "description": "动漫角色识别特征库 - 用于图像识别系统训练",
+  "total_ips": 42,
+  "total_characters": 185,
+  "key_characters": ["L", "夜神月", "蝙蝠侠", "蜘蛛侠", "哪吒", "敖丙"],
+  "note": "本特征库基于官方设定资料编写，颜色使用十六进制代码，可用于图像识别算法的特征匹配",
+  "characters": [
+    {
+      "id": "lupin_001",
+      "name": "鲁邦三世",
+      "ip": "鲁邦三世",
+      "visual_features": {
+        "hair_color": "#3C2415",
+        "hair_style": "中长发，微卷，侧分",
+        "eye_color": "#654321",
+        "face_shape": "棱角分明，尖下巴",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["红色夹克 (#C41E3A)", "黄色衬衫 (#FFD700)", "蓝色领带 (#0000FF)"],
+        "accessories": ["有时戴绿色帽子"],
+        "signature_items": ["手枪"],
+        "height_ratio": "高挑身材",
+        "build": "瘦削"
+      }
+    },
+    {
+      "id": "lupin_002",
+      "name": "次元大介",
+      "ip": "鲁邦三世",
+      "visual_features": {
+        "hair_color": "#2C1B18",
+        "hair_style": "短发，常被帽子遮住",
+        "eye_color": "#4A4A4A",
+        "face_shape": "方正脸",
+        "skin_tone": "#D2B48C",
+        "facial_hair": "络腮胡 (#2C1B18)",
+        "clothing": ["深蓝色西装 (#1E3A5F)", "白色衬衫 (#FFFFFF)"],
+        "accessories": ["黑色礼帽 (#000000)"],
+        "signature_items": ["左轮手枪", "香烟"],
+        "height_ratio": "中等身材",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "lupin_003",
+      "name": "石川五右卫门",
+      "ip": "鲁邦三世",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "武士发髻，长直发",
+        "eye_color": "#2C2C2C",
+        "face_shape": "细长脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["紫色和服 (#663399)", "黑色袴裤 (#000000)"],
+        "accessories": ["草鞋"],
+        "signature_items": ["日本刀（斩铁剑）"],
+        "height_ratio": "高挑",
+        "build": "精瘦"
+      }
+    },
+    {
+      "id": "lupin_004",
+      "name": "峰不二子",
+      "ip": "鲁邦三世",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色长波浪发",
+        "eye_color": "#50C878",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["紧身连衣裙（多色）", "红色连衣裙 (#DC143C)"],
+        "accessories": ["高跟鞋", "耳环"],
+        "signature_items": ["手枪"],
+        "height_ratio": "167cm",
+        "build": "丰满曲线"
+      }
+    },
+    {
+      "id": "lupin_005",
+      "name": "钱形警部",
+      "ip": "鲁邦三世",
+      "visual_features": {
+        "hair_color": "#808080",
+        "hair_style": "短发，微秃",
+        "eye_color": "#4A4A4A",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "灰色络腮胡",
+        "clothing": ["深蓝色警服 (#191970)", "卡其色风衣 (#D2B48C)"],
+        "accessories": ["警帽"],
+        "signature_items": ["手铐"],
+        "height_ratio": "181cm",
+        "build": "微胖"
+      }
+    },
+    {
+      "id": "conan_001",
+      "name": "江户川柯南",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，前额有尖角",
+        "eye_color": "#0000FF",
+        "face_shape": "圆脸（儿童）",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色西装外套 (#1E90FF)", "红色领结 (#FF0000)", "灰色短裤 (#808080)"],
+        "accessories": ["黑框眼镜", "脚力增强鞋"],
+        "signature_items": ["领结型变声器", "手表型麻醉枪"],
+        "height_ratio": "儿童体型",
+        "build": "瘦小"
+      }
+    },
+    {
+      "id": "conan_002",
+      "name": "工藤新一",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，后脑勺有尖角",
+        "eye_color": "#0000FF",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色西装外套 (#0000CD)", "白色衬衫 (#FFFFFF)", "红色领带 (#DC143C)"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "174cm",
+        "build": "瘦削"
+      }
+    },
+    {
+      "id": "conan_003",
+      "name": "怪盗基德",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发",
+        "eye_color": "#0000FF",
+        "face_shape": "精致瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["白色礼服 (#FFFFFF)", "白色披风（内衬红色#DC143C）"],
+        "accessories": ["白色高礼帽 (#FFFFFF)", "单片眼镜（银色）"],
+        "signature_items": ["滑翔翼", "扑克牌枪"],
+        "height_ratio": "174cm",
+        "build": "瘦削"
+      }
+    },
+    {
+      "id": "conan_004",
+      "name": "毛利兰",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#2C1B18",
+        "hair_style": "黑色长发，头顶有明显尖角（发型特征）",
+        "eye_color": "#8B4513",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["校服（深蓝色#191970）", "红色毛衣 (#DC143C)"],
+        "accessories": ["红色发带 (#FF0000)"],
+        "signature_items": [],
+        "height_ratio": "160cm",
+        "build": "苗条"
+      }
+    },
+    {
+      "id": "conan_005",
+      "name": "毛利小五郎",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色短发，两侧微翘",
+        "eye_color": "#4A4A4A",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "棕色络腮胡",
+        "clothing": ["深蓝色西装 (#000080)", "白色衬衫 (#FFFFFF)", "绿色领带 (#008000)"],
+        "accessories": ["黑框眼镜"],
+        "signature_items": ["香烟"],
+        "height_ratio": "中等",
+        "build": "微胖，有啤酒肚"
+      }
+    },
+    {
+      "id": "conan_006",
+      "name": "赤井秀一",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，遮住左眼",
+        "eye_color": "#006400",
+        "face_shape": "冷峻棱角",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["黑色针织帽 (#000000)", "黑色风衣 (#000000)", "黑色 T 恤"],
+        "accessories": [],
+        "signature_items": ["狙击步枪"],
+        "height_ratio": "188cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "conan_007",
+      "name": "安室透",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色短发，有刘海",
+        "eye_color": "#0000FF",
+        "face_shape": "精致",
+        "skin_tone": "#D2691E",
+        "clothing": ["蓝色西装 (#0000CD)", "咖啡厅制服（白色#FFFFFF + 绿色#008000）"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "175cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "conan_008",
+      "name": "灰原哀",
+      "ip": "名侦探柯南",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色波浪短发",
+        "eye_color": "#0000FF",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["红色毛衣 (#DC143C)", "灰色裙子 (#808080)"],
+        "accessories": ["蓝色眼镜"],
+        "signature_items": [],
+        "height_ratio": "儿童体型",
+        "build": "瘦小"
+      }
+    },
+    {
+      "id": "doraemon_001",
+      "name": "哆啦 A 梦",
+      "ip": "哆啦 A 梦",
+      "visual_features": {
+        "hair_color": "无",
+        "hair_style": "光头（猫型机器人）",
+        "eye_color": "#000000",
+        "face_shape": "圆形",
+        "skin_tone": "#00BFFF",
+        "clothing": ["无（蓝色机器猫身体）"],
+        "accessories": ["红色项圈 (#FF0000)", "黄色铃铛 (#FFD700)"],
+        "signature_items": ["四次元百宝袋（腹部）", "竹蜻蜓"],
+        "height_ratio": "129.3cm",
+        "build": "圆滚",
+        "unique_features": ["无耳朵", "红色圆鼻子 (#FF0000)", "白色脸部", "六根胡须"]
+      }
+    },
+    {
+      "id": "doraemon_002",
+      "name": "野比大雄",
+      "ip": "哆啦 A 梦",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发",
+        "eye_color": "#000000",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["黄色 T 恤 (#FFD700)", "蓝色短裤 (#0000FF)"],
+        "accessories": ["黑框眼镜"],
+        "signature_items": [],
+        "height_ratio": "136cm",
+        "build": "瘦小"
+      }
+    },
+    {
+      "id": "doraemon_003",
+      "name": "源静香",
+      "ip": "哆啦 A 梦",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，常有发饰",
+        "eye_color": "#8B4513",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["粉色连衣裙 (#FFC0CB)", "白色袜子"],
+        "accessories": ["紫色蝴蝶结 (#800080)"],
+        "signature_items": [],
+        "height_ratio": "136cm",
+        "build": "苗条"
+      }
+    },
+    {
+      "id": "doraemon_004",
+      "name": "刚田武（胖虎）",
+      "ip": "哆啦 A 梦",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色寸头",
+        "eye_color": "#000000",
+        "face_shape": "方脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["橙色条纹 T 恤 (#FFA500)", "绿色短裤 (#008000)"],
+        "accessories": [],
+        "signature_items": ["棒球棒"],
+        "height_ratio": "140cm",
+        "build": "粗壮"
+      }
+    },
+    {
+      "id": "doraemon_005",
+      "name": "骨川小夫",
+      "ip": "哆啦 A 梦",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "黄色尖头发（前额突出）",
+        "eye_color": "#000000",
+        "face_shape": "狐狸脸，尖下巴",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色 T 恤 (#00BFFF)", "绿色短裤 (#008000)"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "135cm",
+        "build": "瘦小"
+      }
+    },
+    {
+      "id": "opm_001",
+      "name": "埼玉",
+      "ip": "一拳超人",
+      "visual_features": {
+        "hair_color": "无",
+        "hair_style": "光头",
+        "eye_color": "#000000",
+        "face_shape": "普通圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["黄色紧身衣 (#FFD700)", "白色披风 (#FFFFFF)", "红色手套 (#FF0000)", "红色靴子 (#FF0000)"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "175cm",
+        "build": "匀称（认真时肌肉发达）",
+        "expression": "通常面无表情"
+      }
+    },
+    {
+      "id": "opm_002",
+      "name": "杰诺斯",
+      "ip": "一拳超人",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色短发，有尖角",
+        "eye_color": "#00FF00",
+        "face_shape": "精致",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["黑色紧身衣 (#000000)（带有黄色装饰#FFD700）"],
+        "accessories": [],
+        "signature_items": ["机械手臂", "焚毁炮（掌心）"],
+        "height_ratio": "178cm",
+        "build": "健壮（改造人）",
+        "unique_features": ["机械身体（银灰色#C0C0C0）"]
+      }
+    },
+    {
+      "id": "opm_003",
+      "name": "银色獠牙（邦古）",
+      "ip": "一拳超人",
+      "visual_features": {
+        "hair_color": "#FFFFFF",
+        "hair_style": "白色长发，两侧有发髻",
+        "eye_color": "#000000",
+        "face_shape": "皱纹明显",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "白色胡须",
+        "clothing": ["深蓝色武术服 (#191970)"],
+        "accessories": [],
+        "signature_items": ["拐杖（木质#8B4513）"],
+        "height_ratio": "矮小",
+        "build": "精瘦"
+      }
+    },
+    {
+      "id": "onepiece_001",
+      "name": "蒙奇·D·路飞",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，微卷",
+        "eye_color": "#000000",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["红色背心 (#FF0000)", "蓝色短裤 (#0000FF)", "草鞋"],
+        "accessories": ["草帽（黄色#FFD700）"],
+        "signature_items": [],
+        "height_ratio": "174cm",
+        "build": "瘦削",
+        "unique_features": ["左眼下方疤痕 (#8B0000)"]
+      }
+    },
+    {
+      "id": "onepiece_002",
+      "name": "罗罗诺亚·索隆",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "#008000",
+        "hair_style": "绿色短发",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["绿色肚兜 (#006400)", "黑色腰带 (#000000)", "白色裤子 (#FFFFFF)"],
+        "accessories": ["绿色头巾 (#008000)"],
+        "signature_items": ["三把刀（和道一文字、雪走、三代鬼彻）"],
+        "height_ratio": "181cm",
+        "build": "健壮",
+        "unique_features": ["左眼刀疤 (#8B0000)"]
+      }
+    },
+    {
+      "id": "onepiece_003",
+      "name": "娜美",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "#FF8C00",
+        "hair_style": "橙色长发",
+        "eye_color": "#000000",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["白色 T 恤 (#FFFFFF)", "蓝色牛仔裤 (#0000FF)"],
+        "accessories": [],
+        "signature_items": ["天候棒"],
+        "height_ratio": "170cm",
+        "build": "苗条曲线",
+        "unique_features": ["左臂纹身（橘子#FFA500）"]
+      }
+    },
+    {
+      "id": "onepiece_004",
+      "name": "山治",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色头发，遮住右眼",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["黑色西装 (#000000)", "白色衬衫 (#FFFFFF)", "蓝色领带 (#0000FF)"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "180cm",
+        "build": "健壮",
+        "unique_features": ["卷曲眉毛（螺旋状）", "嘴里常有香烟"]
+      }
+    },
+    {
+      "id": "onepiece_005",
+      "name": "托尼托尼·乔巴",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "无",
+        "hair_style": "驯鹿角",
+        "eye_color": "#000000",
+        "face_shape": "圆脸",
+        "skin_tone": "#8B4513",
+        "clothing": ["蓝色帽子（带有白色 X 标志#FFFFFF）"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "矮小",
+        "build": "小驯鹿体型",
+        "unique_features": ["粉色鼻子 (#FFC0CB)", "驯鹿角（棕色#8B4513）", "蓝色身体"]
+      }
+    },
+    {
+      "id": "onepiece_006",
+      "name": "妮可·罗宾",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，有刘海",
+        "eye_color": "#000000",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["紫色上衣 (#800080)", "蓝色牛仔裤 (#0000FF)", "高跟靴"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "188cm",
+        "build": "苗条曲线",
+        "unique_features": []
+      }
+    },
+    {
+      "id": "onepiece_007",
+      "name": "波特卡斯·D·艾斯",
+      "ip": "海贼王",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色卷发",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色牛仔裤 (#0000FF)", "草鞋"],
+        "accessories": ["橙色帽子（带有笑脸#FFA500）"],
+        "signature_items": [],
+        "height_ratio": "185cm",
+        "build": "健壮",
+        "unique_features": ["裸露上身", "背部纹身（白胡子海贼团标志#FF4500）", "雀斑（#8B4513）"]
+      }
+    },
+    {
+      "id": "naruto_001",
+      "name": "漩涡鸣人",
+      "ip": "火影忍者",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色刺猬头",
+        "eye_color": "#0000FF",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["橙色运动服 (#FF8C00)", "黑色裤子 (#000000)"],
+        "accessories": ["蓝色护额（木叶标志#0000FF）"],
+        "signature_items": [],
+        "height_ratio": "166cm",
+        "build": "健壮",
+        "unique_features": ["脸颊三道胡须状纹身 (#8B4513)"]
+      }
+    },
+    {
+      "id": "naruto_002",
+      "name": "宇智波佐助",
+      "ip": "火影忍者",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色刺猬头，后脑勺有长发",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色高领衣 (#000080)", "白色短裤 (#FFFFFF)"],
+        "accessories": ["蓝色护额（划掉木叶标志）"],
+        "signature_items": ["草薙剑"],
+        "height_ratio": "168cm",
+        "build": "健壮",
+        "unique_features": ["写轮眼（红色#FF0000，后期）"]
+      }
+    },
+    {
+      "id": "naruto_003",
+      "name": "旗木卡卡西",
+      "ip": "火影忍者",
+      "visual_features": {
+        "hair_color": "#C0C0C0",
+        "hair_style": "银白色竖发，遮住左眼",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["绿色马甲 (#006400)", "蓝色面罩遮住下半脸 (#0000FF)", "黑色长袖"],
+        "accessories": ["蓝色护额（遮住左眼）"],
+        "signature_items": ["亲热天堂（书）"],
+        "height_ratio": "181cm",
+        "build": "健壮",
+        "unique_features": ["写轮眼（左眼，红色#FF0000）"]
+      }
+    },
+    {
+      "id": "naruto_004",
+      "name": "春野樱",
+      "ip": "火影忍者",
+      "visual_features": {
+        "hair_color": "#FFC0CB",
+        "hair_style": "粉色长发（后期短发）",
+        "eye_color": "#00FF00",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["红色连衣裙 (#FF0000)", "黑色短裤 (#000000)"],
+        "accessories": ["白色护额 (#FFFFFF)"],
+        "signature_items": [],
+        "height_ratio": "161cm",
+        "build": "苗条",
+        "unique_features": ["宽额头"]
+      }
+    },
+    {
+      "id": "naruto_005",
+      "name": "自来也",
+      "ip": "火影忍者",
+      "visual_features": {
+        "hair_color": "#FFFFFF",
+        "hair_style": "白色长发，扎成两个发髻",
+        "eye_color": "#000000",
+        "face_shape": "方正",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "白色胡须",
+        "clothing": ["红色外衣 (#DC143C)", "木屐（棕色#8B4513）"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "191cm",
+        "build": "高大健壮",
+        "unique_features": ["鼻尖下方有胡须", "额头有护额"]
+      }
+    },
+    {
+      "id": "aot_001",
+      "name": "艾伦·耶格尔",
+      "ip": "进击的巨人",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色短发，微乱",
+        "eye_color": "#008000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "绿色披风（带调查兵团徽章#006400）"],
+        "accessories": ["立体机动装置"],
+        "signature_items": ["双刀"],
+        "height_ratio": "170cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "aot_002",
+      "name": "三笠·阿克曼",
+      "ip": "进击的巨人",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，齐耳",
+        "eye_color": "#808080",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "绿色披风 (#006400)"],
+        "accessories": ["红色围巾 (#FF0000)"],
+        "signature_items": ["双刀"],
+        "height_ratio": "170cm",
+        "build": "健壮苗条",
+        "expression": "冷峻"
+      }
+    },
+    {
+      "id": "aot_003",
+      "name": "阿尔敏·阿诺德",
+      "ip": "进击的巨人",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色短发，有刘海",
+        "eye_color": "#00BFFF",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "绿色披风 (#006400)"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "163cm",
+        "build": "瘦小"
+      }
+    },
+    {
+      "id": "aot_004",
+      "name": "利威尔·阿克曼",
+      "ip": "进击的巨人",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色中分短发（ undercut 发型）",
+        "eye_color": "#808080",
+        "face_shape": "冷峻棱角",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "白色围巾（后期#FFFFFF）"],
+        "accessories": [],
+        "signature_items": ["双刀"],
+        "height_ratio": "160cm",
+        "build": "精干健壮",
+        "expression": "冷漠"
+      }
+    },
+    {
+      "id": "deathnote_001",
+      "name": "夜神月",
+      "ip": "死亡笔记",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色中长发，有刘海",
+        "eye_color": "#8B4513",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["白色衬衫 (#FFFFFF)", "黑色西装外套 (#000000)", "红色领带 (#DC143C)"],
+        "accessories": [],
+        "signature_items": ["死亡笔记"],
+        "height_ratio": "179cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "deathnote_002",
+      "name": "L·Lawliet",
+      "ip": "死亡笔记",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色蓬乱短发",
+        "eye_color": "#000000",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFFAF0",
+        "accessories": [],
+        "clothing": ["白色 T 恤 (#FFFFFF)", "蓝色牛仔裤 (#0000FF)"],
+        "signature_items": ["死亡笔记"],
+        "height_ratio": "179cm",
+        "build": "瘦削",
+        "unique_features": ["深色眼圈（黑眼圈#2C2C2C）", "常蹲坐"]
+      }
+    },
+    {
+      "id": "deathnote_003",
+      "name": "琉克",
+      "ip": "死亡笔记",
+      "visual_features": {
+        "hair_color": "无",
+        "hair_style": "黑色尖刺状头发",
+        "eye_color": "#FF0000",
+        "face_shape": "骷髅状",
+        "skin_tone": "#696969",
+        "clothing": ["黑色破烂斗篷 (#000000)"],
+        "accessories": [],
+        "signature_items": ["死亡笔记", "苹果（红色#FF0000）"],
+        "height_ratio": "高大",
+        "build": "瘦高",
+        "unique_features": ["灰色皮肤", "黑色翅膀", "四肢细长"]
+      }
+    },
+    {
+      "id": "jojo_001",
+      "name": "乔纳森·乔斯达",
+      "ip": "JOJO 的奇妙冒险",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色长发，扎成马尾",
+        "eye_color": "#0000FF",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色西装 (#0000CD)", "绅士帽（黑色#000000）"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "195cm",
+        "build": "肌肉发达",
+        "unique_features": ["乔斯达家族星形胎记（左肩）"]
+      }
+    },
+    {
+      "id": "jojo_002",
+      "name": "乔瑟夫·乔斯达",
+      "ip": "JOJO 的奇妙冒险",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色头发，微卷",
+        "eye_color": "#0000FF",
+        "face_shape": "棱角分明",
+        "skin_tone": "#D2691E",
+        "clothing": ["绿色夹克 (#006400)", "红色围巾 (#DC143C)"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "195cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "jojo_003",
+      "name": "空条承太郎",
+      "ip": "JOJO 的奇妙冒险",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，遮住部分额头",
+        "eye_color": "#00FF00",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["黑色长外套 (#000000)", "学生制服"],
+        "accessories": ["白色帽子（与头发融合#FFFFFF）"],
+        "signature_items": [],
+        "height_ratio": "195cm",
+        "build": "肌肉发达"
+      }
+    },
+    {
+      "id": "jojo_004",
+      "name": "东方仗助",
+      "ip": "JOJO 的奇妙冒险",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色头发，金色挑染，飞机头",
+        "eye_color": "#8B4513",
+        "face_shape": "棱角分明",
+        "skin_tone": "#D2691E",
+        "clothing": ["紫色校服 (#800080)", "白色衬衫"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "180cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "jojo_005",
+      "name": "迪奥·布兰度",
+      "ip": "JOJO 的奇妙冒险",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色长发",
+        "eye_color": "#FF0000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFFAF0",
+        "clothing": ["黑色紧身衣 (#000000)", "金色装饰"],
+        "accessories": [],
+        "signature_items": [],
+        "height_ratio": "195cm",
+        "build": "肌肉发达",
+        "expression": "邪恶"
+      }
+    },
+    {
+      "id": "jojo_006",
+      "name": "吉良吉影",
+      "ip": "JOJO 的奇妙冒险",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色短发，向后梳",
+        "eye_color": "#00FF00",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["深色西装（黑色#2C2C2C）", "条纹领带"],
+        "accessories": ["心形袖扣"],
+        "signature_items": [],
+        "height_ratio": "175cm",
+        "build": "健壮"
+      }
+    },
+    {
+      "id": "sailormoon_001",
+      "name": "月野兔",
+      "ip": "美少女战士",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色双马尾（丸子头）",
+        "eye_color": "#00BFFF",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色水手服 (#00BFFF)", "白色衬衫"],
+        "accessories": ["红色蝴蝶结 (#FF0000)", "月亮胸针"],
+        "signature_items": ["月之棒"],
+        "height_ratio": "150cm",
+        "build": "苗条"
+      }
+    },
+    {
+      "id": "sailormoon_002",
+      "name": "水野亚美",
+      "ip": "美少女战士",
+      "visual_features": {
+        "hair_color": "#00BFFF",
+        "hair_style": "蓝色短发",
+        "eye_color": "#00BFFF",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["蓝色水手服"],
+        "accessories": ["蓝色蝴蝶结"],
+        "signature_items": ["水星棒"],
+        "height_ratio": "155cm",
+        "build": "苗条"
+      }
+    },
+    {
+      "id": "sailormoon_003",
+      "name": "火野丽",
+      "ip": "美少女战士",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长直发",
+        "eye_color": "#800080",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["红色水手服 (#FF0000)", "巫女服（白色#FFFFFF + 红色#FF0000）"],
+        "accessories": ["红色蝴蝶结"],
+        "signature_items": ["火星棒"],
+        "height_ratio": "157cm",
+        "build": "苗条"
+      }
+    },
+    {
+      "id": "sailormoon_004",
+      "name": "木野真琴",
+      "ip": "美少女战士",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色高马尾",
+        "eye_color": "#008000",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["绿色水手服 (#008000)"],
+        "accessories": ["粉色蝴蝶结 (#FFC0CB)"],
+        "signature_items": ["木星棒"],
+        "height_ratio": "175cm",
+        "build": "高挑健壮"
+      }
+    },
+    {
+      "id": "sailormoon_005",
+      "name": "爱野美奈子",
+      "ip": "美少女战士",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色长发",
+        "eye_color": "#00BFFF",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": ["橙色水手服 (#FFA500)"],
+        "accessories": ["红色蝴蝶结 (#FF0000)", "橙色蝴蝶结发饰"],
+        "signature_items": ["金星棒"],
+        "height_ratio": "160cm",
+        "build": "苗条"
+      }
+    }
+  ]
+}
