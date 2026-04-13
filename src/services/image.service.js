@@ -160,6 +160,8 @@ export class ImageService {
     // 解析 EXIF 数据
     let captureDate = metadata.captureDate || null;
     let location = metadata.city || null;
+    let gpsLat = null;
+    let gpsLon = null;
 
     try {
       const exifData = await this.extractExifData(originalDest);
@@ -167,7 +169,16 @@ export class ImageService {
         if (exifData.captureDate && !captureDate) {
           captureDate = exifData.captureDate;
         }
-        // 如果有 GPS 坐标，可以在这里转换为地点名称（需要反向地理编码）
+        // 如果有 GPS 坐标，进行反向地理编码获取城市名称
+        if (exifData.gpsLat && exifData.gpsLon && !location) {
+          gpsLat = exifData.gpsLat;
+          gpsLon = exifData.gpsLon;
+          const { GeocodeService } = await import('./geocode.service.js');
+          const geocodeResult = await GeocodeService.reverseGeocode(gpsLat, gpsLon);
+          if (geocodeResult.city) {
+            location = geocodeResult.city;
+          }
+        }
       }
     } catch (e) {
       // 忽略 EXIF 解析错误
@@ -185,8 +196,8 @@ export class ImageService {
     // 写入数据库
     const db = getDatabase();
     const stmt = db.prepare(`
-      INSERT INTO images (user_id, title, file_path, thumb_path, preview_path, capture_date, ai_status)
-      VALUES (?, ?, ?, ?, ?, ?, 'pending')
+      INSERT INTO images (user_id, title, file_path, thumb_path, preview_path, capture_date, gps_lat, gps_lon, city, ai_status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
     `);
 
     const result = stmt.run(
@@ -195,7 +206,10 @@ export class ImageService {
       `/uploads/originals/${imageId}.${ext}`,
       `/uploads/thumbs/${imageId}.jpg`,
       `/uploads/previews/${imageId}.jpg`,
-      captureDate
+      captureDate,
+      gpsLat,
+      gpsLon,
+      location
     );
 
     return {

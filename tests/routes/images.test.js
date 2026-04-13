@@ -522,4 +522,15 @@ describe('Images Routes', () => {
       }
     });
   });
+
+  describe('GPS Reverse Geocoding', () => {
+    it('should have gps_lat and gps_lon columns in images table', () => {
+      const db = getDatabase();
+      const tableInfo = db.prepare('PRAGMA table_info(images)').all();
+      const columnNames = tableInfo.map(col => col.name);
+
+      assert.ok(columnNames.includes('gps_lat'), 'gps_lat column should exist');
+      assert.ok(columnNames.includes('gps_lon'), 'gps_lon column should exist');
+    });
+  });
 });

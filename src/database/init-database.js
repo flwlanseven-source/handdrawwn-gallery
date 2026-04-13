@@ -28,6 +28,8 @@ export function initDatabase() {
       work TEXT,
       character TEXT,
       city TEXT,
+      gps_lat REAL,
+      gps_lon REAL,
       capture_date DATE,
       is_pinned BOOLEAN DEFAULT 0,
       pinned_at DATETIME,
