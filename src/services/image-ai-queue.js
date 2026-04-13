@@ -10,6 +10,11 @@ export function addToAIQueue(imageId, imagePath) {
   aiQueue.push({ imageId, imagePath, addedAt: Date.now() });
 }
 
+export function clearAIQueue() {
+  aiQueue.length = 0;
+  isProcessing = false;
+}
+
 export async function processAIQueue() {
   if (isProcessing || aiQueue.length === 0) {
     return;

@@ -13,23 +13,27 @@ import { getDatabase, closeDatabase } from '../../src/database/connection.js';
 import { UserService } from '../../src/services/user.service.js';
 import authRoutes from '../../src/routes/auth.routes.js';
 import imagesRoutes from '../../src/routes/images.routes.js';
+import { writeFileSync, mkdirSync } from 'fs';
+import { join } from 'path';
+import { clearAIQueue } from '../../src/services/image-ai-queue.js';
 
 describe('Images Routes', () => {
   let app;
   let token;
   let adminToken;
-  let testImage;
+  let testImagePath;
 
   before(async () => {
     process.env.NODE_ENV = 'test';
     process.env.JWT_SECRET = 'test-secret-key';
     initDatabase();
 
-    // 清理数据库
+    // 清理数据库和 AI 队列
     const db = getDatabase();
     db.exec('DELETE FROM image_tags');
     db.exec('DELETE FROM images');
     db.exec('DELETE FROM users');
+    clearAIQueue();
 
     app = express();
     app.use(express.json());
@@ -46,11 +50,15 @@ describe('Images Routes', () => {
     const admin = await UserService.validateUser('adminuser', 'adminpass123');
     adminToken = jwt.sign({ userId: admin.id, username: 'adminuser' }, process.env.JWT_SECRET);
 
-    // 准备测试图片（1x1 像素 PNG）
-    testImage = Buffer.from(
+    // 准备测试图片文件（1x1 像素 PNG）
+    const testDir = join(process.cwd(), 'uploads', 'test');
+    mkdirSync(testDir, { recursive: true });
+    testImagePath = join(testDir, 'test.png');
+    const pngData = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
       'base64'
     );
+    writeFileSync(testImagePath, pngData);
   });
 
   after(() => {
@@ -89,7 +97,7 @@ describe('Images Routes', () => {
     it('should reject upload without authorization', async () => {
       const res = await request(app)
         .post('/api/images')
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       assert.strictEqual(res.status, 401);
       assert.strictEqual(res.body.error, 'No token provided');
@@ -99,7 +107,7 @@ describe('Images Routes', () => {
       const res = await request(app)
         .post('/api/images')
         .set('Authorization', 'Bearer invalid-token')
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       assert.strictEqual(res.status, 401);
       assert.strictEqual(res.body.error, 'Invalid token');
@@ -118,7 +126,7 @@ describe('Images Routes', () => {
       const res = await request(app)
         .post('/api/images')
         .set('Authorization', `Bearer ${token}`)
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       assert.strictEqual(res.status, 202);
       assert.ok(res.body.image);
@@ -133,7 +141,7 @@ describe('Images Routes', () => {
         .post('/api/images')
         .set('Authorization', `Bearer ${token}`)
         .field('title', 'Test Artwork')
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       assert.strictEqual(res.status, 202);
       assert.strictEqual(res.body.message, 'Image uploaded successfully, AI processing queued');
@@ -148,7 +156,7 @@ describe('Images Routes', () => {
       const res = await request(app)
         .post('/api/images')
         .set('Authorization', `Bearer ${token}`)
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       imageId = res.body.image.id;
     });
@@ -177,7 +185,7 @@ describe('Images Routes', () => {
       const res = await request(app)
         .post('/api/images')
         .set('Authorization', `Bearer ${token}`)
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       imageId = res.body.image.id;
     });
@@ -218,9 +226,22 @@ describe('Images Routes', () => {
       const res = await request(app)
         .post('/api/images')
         .set('Authorization', `Bearer ${token}`)
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
+      if (res.status !== 202) {
+        throw new Error(`Failed to create test image for pin tests: ${JSON.stringify(res.body)}`);
+      }
       imageId = res.body.image.id;
+    });
+
+    after(() => {
+      // 清理测试图片
+      if (imageId) {
+        request(app)
+          .delete(`/api/images/${imageId}`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send();
+      }
     });
 
     it('should reject pin without auth', async () => {
@@ -269,7 +290,7 @@ describe('Images Routes', () => {
       const res = await request(app)
         .post('/api/images')
         .set('Authorization', `Bearer ${token}`)
-        .attach('image', testImage, 'test.png');
+        .attach('image', testImagePath);
 
       imageId = res.body.image.id;
     });
