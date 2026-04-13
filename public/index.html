@@ -139,6 +139,7 @@
             <span id="nav-timeline" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTimeline()">Timeline</span>
             <span id="nav-works" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToWorks()">Works</span>
             <span id="nav-locations" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToLocations()">Locations</span>
+            <span id="nav-tags" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTags()">Tags</span>
         </div>
 
         <div class="flex items-center gap-3 flex-wrap">
@@ -175,13 +176,55 @@
             </div>
             <div class="w-full md:w-[380px] p-12 flex flex-col bg-white overflow-y-auto border-l border-gray-100">
                 <div id="modalDetailContent" class="flex-grow"></div>
-                <button onclick="closeModal()" class="mt-12 text-[10px] font-bold uppercase tracking-widest border-b border-black py-2 self-start hover:opacity-50 transition-all text-gray-400 hover:text-black">
-                    Close Index
-                </button>
+                <div class="mt-8 flex gap-2">
+                    <button id="editBtn" onclick="openEditModal()" class="flex-1 text-[10px] font-bold uppercase tracking-widest border border-black py-2 hover:bg-black hover:text-white transition-all">
+                        Edit
+                    </button>
+                    <button onclick="closeModal()" class="flex-1 text-[10px] font-bold uppercase tracking-widest border-b border-black py-2 self-start hover:opacity-50 transition-all text-gray-400 hover:text-black">
+                        Close
+                    </button>
+                </div>
             </div>
             <button id="modalCloseX" class="absolute top-4 right-4 text-gray-500 hover:text-black bg-white rounded-full p-1 z-20" onclick="closeModal()">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
+        </div>
+    </div>
+
+    <!-- 编辑 Modal -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeEditModal()"></div>
+        <div class="bg-white w-full max-w-lg rounded shadow-xl relative z-10 overflow-hidden border border-gray-100">
+            <div class="p-8">
+                <h2 class="serif text-2xl font-bold mb-6">Edit Image</h2>
+                <form onsubmit="handleEditSubmit(event)" class="space-y-4">
+                    <input type="hidden" id="editImageId">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Title</label>
+                        <input type="text" id="editTitle" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="Enter title">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Description</label>
+                        <textarea id="editDescription" rows="3" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black resize-none" placeholder="Enter description"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Work</label>
+                        <input type="text" id="editWork" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="e.g., One Piece">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Character</label>
+                        <input type="text" id="editCharacter" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="e.g., Luffy">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">City</label>
+                        <input type="text" id="editCity" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="e.g., Tokyo">
+                    </div>
+                    <div class="flex gap-2 pt-4">
+                        <button type="submit" class="flex-1 bg-black text-white py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-gray-800 transition-all">Save</button>
+                        <button type="button" onclick="closeEditModal()" class="flex-1 border border-black py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all">Cancel</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -272,11 +315,12 @@
         }
 
         function highlightNav(view) {
-            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-locations').forEach(el => el.classList.remove('nav-active'));
+            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-locations, #nav-tags').forEach(el => el.classList.remove('nav-active'));
             if (view === 'gallery') document.getElementById('nav-gallery').classList.add('nav-active');
             if (view === 'timeline') document.getElementById('nav-timeline').classList.add('nav-active');
             if (view === 'works') document.getElementById('nav-works').classList.add('nav-active');
             if (view === 'locations') document.getElementById('nav-locations').classList.add('nav-active');
+            if (view === 'tags') document.getElementById('nav-tags').classList.add('nav-active');
         }
 
         window.resetToAll = function() {
@@ -313,6 +357,64 @@
             currentView = 'locations';
             highlightNav('locations');
             renderFolders('city');
+        };
+
+        window.switchToTags = function() {
+            currentView = 'tags';
+            highlightNav('tags');
+            renderTagsView();
+        };
+
+        window.renderTagsView = async function() {
+            contentArea.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p class="serif text-gray-400">Loading tags...</p></div>';
+            lucideCreateIcons();
+
+            try {
+                const response = await fetch('/api/images/tags/list');
+                if (!response.ok) throw new Error('Failed to fetch tags');
+                const tagsData = await response.json();
+
+                let html = '<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Tags</h2></div>';
+
+                // 按类型渲染标签
+                const typeNames = {
+                    theme: 'Themes',
+                    character: 'Characters',
+                    work: 'Works',
+                    album: 'Albums',
+                    custom: 'Custom'
+                };
+
+                for (const [type, tags] of Object.entries(tagsData)) {
+                    if (tags.length === 0) continue;
+
+                    html += '<div class="mb-8"><h3 class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">' + (typeNames[type] || type) + '</h3>';
+                    html += '<div class="flex flex-wrap gap-2">';
+
+                    tags.forEach(tag => {
+                        const count = appData.filter(item => {
+                            if (type === 'theme') return item.work === tag.name || item.char === tag.name;
+                            if (type === 'character') return item.char === tag.name;
+                            if (type === 'work') return item.work === tag.name;
+                            if (type === 'album') return item.album === tag.name;
+                            return false;
+                        }).length;
+
+                        if (count > 0) {
+                            html += '<button onclick="applyFilterAndRender(\'' + type + '\', \'' + escapeHtml(tag.name) + '\')" class="px-4 py-2 bg-white border border-gray-100 rounded-full text-[10px] font-bold uppercase tracking-widest hover:border-black hover:bg-black hover:text-white transition-all">' +
+                                escapeHtml(tag.name) + ' <span class="opacity-60">(' + count + ')</span></button>';
+                        }
+                    });
+
+                    html += '</div></div>';
+                }
+
+                contentArea.innerHTML = html;
+                lucideCreateIcons();
+            } catch (error) {
+                console.error('Failed to load tags:', error);
+                contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-xl text-gray-400">Failed to load tags</p></div>';
+            }
         };
 
         window.renderGalleryView = function() {
@@ -444,6 +546,7 @@
         window.openModal = function(id) {
             const item = appData.find(i => i.id === id);
             if (!item) return;
+            currentEditImage = item; // 保存当前图片用于编辑
             const modal = document.getElementById('imageModal');
             document.getElementById('modalImg').src = item.preview || item.thumb;
             document.getElementById('modalImg').alt = item.char + ' from ' + item.work;
@@ -489,8 +592,84 @@
             if (e.key === 'Escape') {
                 const modal = document.getElementById('imageModal');
                 if (!modal.classList.contains('hidden')) closeModal();
+                const editModal = document.getElementById('editModal');
+                if (!editModal.classList.contains('hidden')) closeEditModal();
             }
         });
+
+        // 编辑功能
+        let currentEditImage = null;
+
+        window.openEditModal = function() {
+            if (!currentEditImage) return;
+
+            document.getElementById('editImageId').value = currentEditImage.id;
+            document.getElementById('editTitle').value = currentEditImage.title || '';
+            document.getElementById('editDescription').value = currentEditImage.description || '';
+            document.getElementById('editWork').value = currentEditImage.work || '';
+            document.getElementById('editCharacter').value = currentEditImage.char || '';
+            document.getElementById('editCity').value = currentEditImage.city || '';
+
+            document.getElementById('editModal').classList.remove('hidden');
+        };
+
+        window.closeEditModal = function() {
+            document.getElementById('editModal').classList.add('hidden');
+        };
+
+        window.handleEditSubmit = async function(event) {
+            event.preventDefault();
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login to edit');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const imageId = document.getElementById('editImageId').value;
+            const updates = {
+                title: document.getElementById('editTitle').value,
+                description: document.getElementById('editDescription').value,
+                work: document.getElementById('editWork').value,
+                character: document.getElementById('editCharacter').value,
+                city: document.getElementById('editCity').value
+            };
+
+            try {
+                const response = await fetch(`/api/images/${imageId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(updates)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to update');
+                }
+
+                // 更新本地数据
+                const index = appData.findIndex(img => img.id === imageId);
+                if (index !== -1) {
+                    appData[index] = {
+                        ...appData[index],
+                        ...updates
+                    };
+                }
+
+                closeEditModal();
+                closeModal();
+                renderGalleryView();
+
+                alert('Image updated successfully!');
+            } catch (error) {
+                alert('Failed to update image: ' + error.message);
+            }
+        };
 
         function onSearchChange() {
             currentSearch = searchInput.value;

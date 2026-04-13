@@ -320,4 +320,160 @@ describe('Images Routes', () => {
       assert.strictEqual(res.body.error, 'Image not found');
     });
   });
+
+  describe('POST /api/images/bulk (Bulk Upload)', () => {
+    it('should reject bulk upload without authorization', async () => {
+      const res = await request(app)
+        .post('/api/images/bulk')
+        .attach('images', testImagePath);
+
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.body.error, 'No token provided');
+    });
+
+    it('should reject bulk upload without images', async () => {
+      const res = await request(app)
+        .post('/api/images/bulk')
+        .set('Authorization', `Bearer ${token}`);
+
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.body.error, 'No image files provided');
+    });
+
+    it('should accept bulk upload with multiple images', async () => {
+      const res = await request(app)
+        .post('/api/images/bulk')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('images', testImagePath)
+        .attach('images', testImagePath)
+        .attach('images', testImagePath);
+
+      assert.strictEqual(res.status, 202);
+      assert.ok(res.body.results);
+      assert.ok(Array.isArray(res.body.results.uploaded));
+      assert.ok(Array.isArray(res.body.results.failed));
+      assert.strictEqual(res.body.results.uploaded.length, 3);
+      assert.strictEqual(res.body.results.failed.length, 0);
+    });
+
+    it('should handle partial failures in bulk upload', async () => {
+      // 创建一个无效文件来测试错误处理
+      const invalidFile = Buffer.from('invalid image data');
+
+      const res = await request(app)
+        .post('/api/images/bulk')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('images', testImagePath)
+        .attach('images', invalidFile, 'invalid.txt');
+
+      assert.strictEqual(res.status, 202);
+      assert.ok(res.body.results.uploaded.length >= 1);
+    });
+  });
+
+  describe('GET /api/images/tags/list', () => {
+    it('should return tags grouped by type', async () => {
+      const res = await request(app).get('/api/images/tags/list');
+
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.theme !== undefined);
+      assert.ok(res.body.character !== undefined);
+      assert.ok(res.body.custom !== undefined);
+      assert.ok(res.body.work !== undefined);
+      assert.ok(res.body.album !== undefined);
+    });
+  });
+
+  describe('GET /api/images/:id/tags', () => {
+    let imageId;
+
+    before(async () => {
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImagePath);
+
+      imageId = res.body.image.id;
+    });
+
+    it('should return tags for an image', async () => {
+      const res = await request(app).get(`/api/images/${imageId}/tags`);
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.imageId, imageId);
+      assert.ok(Array.isArray(res.body.tags));
+    });
+
+    it('should return 404 for non-existent image', async () => {
+      const res = await request(app).get('/api/images/99999/tags');
+
+      assert.strictEqual(res.status, 404);
+      assert.strictEqual(res.body.error, 'Image not found');
+    });
+  });
+
+  describe('POST /api/images/:id/tags', () => {
+    let imageId;
+    let tagId;
+
+    before(async () => {
+      // 创建测试图片
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .attach('image', testImagePath);
+
+      imageId = res.body.image.id;
+
+      // 创建测试标签
+      const db = getDatabase();
+      const result = db.prepare('INSERT INTO tags (name, type) VALUES (?, ?)').run('TestTag', 'custom');
+      tagId = result.lastInsertRowid;
+    });
+
+    after(() => {
+      // 清理测试数据
+      const db = getDatabase();
+      db.prepare('DELETE FROM image_tags WHERE image_id = ?').run(imageId);
+      db.prepare('DELETE FROM tags WHERE id = ?').run(tagId);
+    });
+
+    it('should reject tag update without auth', async () => {
+      const res = await request(app)
+        .post(`/api/images/${imageId}/tags`)
+        .send({ tags: [tagId] });
+
+      assert.strictEqual(res.status, 401);
+    });
+
+    it('should update image tags', async () => {
+      const res = await request(app)
+        .post(`/api/images/${imageId}/tags`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tags: [tagId] });
+
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.message, 'Tags updated');
+
+      // 验证标签已关联
+      const db = getDatabase();
+      const tagRelation = db.prepare('SELECT * FROM image_tags WHERE image_id = ? AND tag_id = ?').get(imageId, tagId);
+      assert.ok(tagRelation, 'Tag should be associated with image');
+    });
+
+    it('should reject tag update for other user\'s image', async () => {
+      // 创建另一个用户
+      await UserService.createUser('otheruser', 'password123');
+      const otherUser = await UserService.validateUser('otheruser', 'password123');
+      const otherToken = jwt.sign({ userId: otherUser.id, username: 'otheruser' }, process.env.JWT_SECRET);
+
+      const res = await request(app)
+        .post(`/api/images/${imageId}/tags`)
+        .set('Authorization', `Bearer ${otherToken}`)
+        .send({ tags: [tagId] });
+
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.body.error, 'Not authorized');
+    });
+  });
 });

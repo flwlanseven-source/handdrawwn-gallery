@@ -254,31 +254,26 @@
 
             <form onsubmit="handleUpload(event)">
                 <div class="mb-6">
-                    <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Image File</label>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Image Files</label>
                     <div
                         id="dropZone"
                         class="drop-zone"
                         onclick="document.getElementById('fileInput').click()"
                     >
-                        <i data-lucide="image" class="w-8 h-8 mx-auto mb-3 text-gray-400"></i>
+                        <i data-lucide="images" class="w-8 h-8 mx-auto mb-3 text-gray-400"></i>
                         <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                            Click or drag image here
+                            Click or drag images here
                         </p>
                         <p class="text-[9px] text-gray-400 mt-2">
-                            JPG, PNG, WEBP up to 50MB
+                            JPG, PNG, WEBP up to 50MB each, max 20 files
                         </p>
                     </div>
-                    <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+                    <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)" multiple>
                 </div>
 
                 <div id="previewSection" class="hidden">
                     <div class="preview-container">
-                        <img id="preview" class="preview-image" src="" alt="Preview">
-                        <div class="file-info">
-                            <i data-lucide="file" class="w-4 h-4 text-gray-400"></i>
-                            <span id="fileName" class="text-[9px] text-gray-500"></span>
-                            <span id="fileSize" class="text-[9px] text-gray-400 ml-auto"></span>
-                        </div>
+                        <div id="previewList" class="space-y-2"></div>
                     </div>
                 </div>
 
@@ -308,9 +303,7 @@
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
         const previewSection = document.getElementById('previewSection');
-        const preview = document.getElementById('preview');
-        const fileName = document.getElementById('fileName');
-        const fileSize = document.getElementById('fileSize');
+        const previewList = document.getElementById('previewList');
         const uploadBtn = document.getElementById('uploadBtn');
         const progressSection = document.getElementById('progressSection');
         const progressFill = document.getElementById('progressFill');
@@ -319,7 +312,7 @@
         const successMessage = document.getElementById('successMessage');
         const darkToggle = document.getElementById('darkModeToggle');
 
-        let selectedFile = null;
+        let selectedFiles = [];
 
         // Drag and drop handlers
         dropZone.addEventListener('dragover', (e) => {
@@ -336,42 +329,79 @@
             dropZone.classList.remove('drag-over');
             const files = e.dataTransfer.files;
             if (files.length > 0) {
-                handleFile(files[0]);
+                handleFiles(files);
             }
         });
 
         function handleFileSelect(event) {
-            const file = event.target.files[0];
-            if (file) {
-                handleFile(file);
+            const files = event.target.files;
+            if (files.length > 0) {
+                handleFiles(files);
             }
         }
 
-        function handleFile(file) {
-            if (!file.type.startsWith('image/')) {
-                showError('Please select an image file');
-                return;
-            }
-
+        function handleFiles(files) {
             const maxSize = 50 * 1024 * 1024;
-            if (file.size > maxSize) {
-                showError('File size must be less than 50MB');
+            const maxFiles = 20;
+
+            // 检查文件数量
+            if (files.length > maxFiles) {
+                showError(`Maximum ${maxFiles} files allowed`);
                 return;
             }
 
-            selectedFile = file;
+            // 验证所有文件
+            const validFiles = [];
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) {
+                    showError(`${file.name} is not an image file`);
+                    return;
+                }
+                if (file.size > maxSize) {
+                    showError(`${file.name} exceeds 50MB limit`);
+                    return;
+                }
+                validFiles.push(file);
+            }
+
+            selectedFiles = validFiles;
             errorMessage.classList.add('hidden');
 
-            // Show preview
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                preview.src = e.target.result;
-                previewSection.classList.remove('hidden');
-                fileName.textContent = file.name;
-                fileSize.textContent = formatFileSize(file.size);
-                uploadBtn.disabled = false;
-            };
-            reader.readAsDataURL(file);
+            // 显示预览列表
+            previewList.innerHTML = '';
+            validFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.createElement('div');
+                    preview.className = 'flex items-center gap-3 p-2 bg-gray-50 rounded mb-2';
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" class="w-16 h-16 object-cover rounded">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[9px] text-gray-500 truncate">${file.name}</p>
+                            <p class="text-[8px] text-gray-400">${formatFileSize(file.size)}</p>
+                        </div>
+                        <button type="button" onclick="removeFile(${index})" class="text-gray-400 hover:text-red-500">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    `;
+                    previewList.appendChild(preview);
+                    lucide.createIcons();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            previewSection.classList.remove('hidden');
+            uploadBtn.disabled = false;
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            if (selectedFiles.length === 0) {
+                previewSection.classList.add('hidden');
+                uploadBtn.disabled = true;
+            } else {
+                handleFiles(selectedFiles);
+            }
         }
 
         function formatFileSize(bytes) {
@@ -394,17 +424,12 @@
 
         async function handleUpload(event) {
             event.preventDefault();
-            if (!selectedFile) return;
+            if (selectedFiles.length === 0) return;
 
             errorMessage.classList.add('hidden');
             successMessage.classList.add('hidden');
             progressSection.classList.remove('hidden');
             uploadBtn.disabled = true;
-
-            const title = document.getElementById('title').value;
-            const formData = new FormData();
-            formData.append('image', selectedFile);
-            formData.append('title', title);
 
             const token = localStorage.getItem('token');
             if (!token) {
@@ -425,7 +450,13 @@
                     }
                 }, 200);
 
-                const response = await fetch('/api/images', {
+                // Use bulk upload API
+                const formData = new FormData();
+                selectedFiles.forEach(file => {
+                    formData.append('images', file);
+                });
+
+                const response = await fetch('/api/images/bulk', {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`
@@ -442,8 +473,13 @@
                     throw new Error(data.error || 'Upload failed');
                 }
 
-                progressText.textContent = 'Upload complete! AI processing will start shortly.';
-                showSuccess('Image uploaded successfully! Redirecting...');
+                progressText.textContent = `Upload complete! ${data.results.uploaded.length} images uploaded. AI processing will start shortly.`;
+
+                if (data.results.failed.length > 0) {
+                    showSuccess(`${data.results.uploaded.length} uploaded, ${data.results.failed.length} failed`);
+                } else {
+                    showSuccess('All images uploaded successfully! Redirecting...');
+                }
 
                 setTimeout(() => {
                     window.location.href = '/';
