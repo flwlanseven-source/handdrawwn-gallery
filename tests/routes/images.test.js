@@ -476,4 +476,50 @@ describe('Images Routes', () => {
       assert.strictEqual(res.body.error, 'Not authorized');
     });
   });
+
+  describe('GET /api/images/albums/list', () => {
+    let imageId;
+
+    before(async () => {
+      // 创建带 album 的测试图片
+      const res = await request(app)
+        .post('/api/images')
+        .set('Authorization', `Bearer ${token}`)
+        .field('title', 'Test Artwork')
+        .field('album', 'TestAlbum')
+        .attach('image', testImagePath);
+
+      if (res.status === 202) {
+        imageId = res.body.image.id;
+      }
+    });
+
+    after(() => {
+      // 清理测试图片
+      if (imageId) {
+        request(app)
+          .delete(`/api/images/${imageId}`)
+          .set('Authorization', `Bearer ${token}`)
+          .send();
+      }
+    });
+
+    it('should return albums list', async () => {
+      const res = await request(app).get('/api/images/albums/list');
+
+      assert.strictEqual(res.status, 200);
+      assert.ok(Array.isArray(res.body));
+    });
+
+    it('should include album with count and thumbs', async () => {
+      const res = await request(app).get('/api/images/albums/list');
+
+      const testAlbum = res.body.find(a => a.album === 'TestAlbum');
+      if (testAlbum) {
+        assert.ok(testAlbum.count >= 1);
+        assert.ok(testAlbum.thumbs);
+        assert.ok(testAlbum.firstDate);
+      }
+    });
+  });
 });

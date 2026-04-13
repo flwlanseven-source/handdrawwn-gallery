@@ -216,6 +216,26 @@ router.get('/tags/list', async (req, res) => {
   }
 });
 
+// 获取所有相册（按 album 字段分组）
+router.get('/albums/list', async (req, res) => {
+  try {
+    const db = getDatabase();
+    const albums = db.prepare(`
+      SELECT album, COUNT(*) as count,
+             GROUP_CONCAT(thumb_path) as thumbs,
+             MIN(created_at) as firstDate
+      FROM images
+      WHERE album IS NOT NULL AND album != ''
+      GROUP BY album
+      ORDER BY firstDate DESC
+    `).all();
+
+    res.json(albums);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch albums' });
+  }
+});
+
 // 获取单张图片的标签
 router.get('/:id/tags', async (req, res) => {
   try {

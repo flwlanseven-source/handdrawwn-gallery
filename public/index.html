@@ -138,6 +138,7 @@
             <span id="nav-gallery" class="cursor-pointer hover:text-gray-400 transition-colors nav-active" onclick="switchToGallery()">Gallery</span>
             <span id="nav-timeline" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTimeline()">Timeline</span>
             <span id="nav-works" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToWorks()">Works</span>
+            <span id="nav-albums" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToAlbums()">Albums</span>
             <span id="nav-locations" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToLocations()">Locations</span>
             <span id="nav-tags" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTags()">Tags</span>
         </div>
@@ -315,10 +316,11 @@
         }
 
         function highlightNav(view) {
-            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-locations, #nav-tags').forEach(el => el.classList.remove('nav-active'));
+            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-albums, #nav-locations, #nav-tags').forEach(el => el.classList.remove('nav-active'));
             if (view === 'gallery') document.getElementById('nav-gallery').classList.add('nav-active');
             if (view === 'timeline') document.getElementById('nav-timeline').classList.add('nav-active');
             if (view === 'works') document.getElementById('nav-works').classList.add('nav-active');
+            if (view === 'albums') document.getElementById('nav-albums').classList.add('nav-active');
             if (view === 'locations') document.getElementById('nav-locations').classList.add('nav-active');
             if (view === 'tags') document.getElementById('nav-tags').classList.add('nav-active');
         }
@@ -357,6 +359,55 @@
             currentView = 'locations';
             highlightNav('locations');
             renderFolders('city');
+        };
+
+        window.switchToAlbums = function() {
+            currentView = 'albums';
+            highlightNav('albums');
+            renderAlbumsView();
+        };
+
+        window.renderAlbumsView = async function() {
+            contentArea.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p class="serif text-gray-400">Loading albums...</p></div>';
+            lucideCreateIcons();
+
+            try {
+                const response = await fetch('/api/images/albums/list');
+                if (!response.ok) throw new Error('Failed to fetch albums');
+                const albums = await response.json();
+
+                if (albums.length === 0) {
+                    contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-2xl text-gray-400">No albums yet</p><p class="text-[10px] text-gray-400 mt-2">Upload images with album metadata to see them here</p></div>';
+                    lucideCreateIcons();
+                    return;
+                }
+
+                let html = '<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Albums</h2><p class="text-[10px] text-gray-400">' + albums.length + ' collections</p></div>';
+                html += '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">';
+
+                albums.forEach(album => {
+                    const firstThumb = album.thumbs.split(',')[0];
+                    const date = album.firstDate ? album.firstDate.split('T')[0] : '';
+
+                    html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'album\', \'' + escapeHtml(album.album) + '\')">
+                        <div class="relative aspect-[4/3] bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden">
+                            <img src="' + firstThumb + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="' + escapeHtml(album.album) + '" loading="lazy">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            <div class="absolute bottom-4 left-4 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                                <p class="text-xs font-bold">' + album.count + ' works</p>
+                            </div>
+                        </div>
+                        <h3 class="serif text-xl font-bold mt-4 group-hover:underline underline-offset-8">' + escapeHtml(album.album) + '</h3>
+                        <p class="text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-1">' + album.count + ' Works' + (date ? ' · ' + date : '') + '</p>
+                    </div>';
+                });
+
+                contentArea.innerHTML = html + '</div>';
+                lucideCreateIcons();
+            } catch (error) {
+                console.error('Failed to load albums:', error);
+                contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-xl text-gray-400">Failed to load albums</p></div>';
+            }
         };
 
         window.switchToTags = function() {
