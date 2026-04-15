@@ -331,4 +331,34 @@ export class ImageService {
     // 删除数据库记录
     db.prepare('DELETE FROM images WHERE id = ?').run(imageId);
   }
+
+  /**
+   * 管理员删除图片（不检查所有权）
+   */
+  static async deleteImageById(imageId) {
+    const db = getDatabase();
+    const image = db.prepare('SELECT * FROM images WHERE id = ?').get(imageId);
+
+    if (!image) {
+      throw new Error('Image not found');
+    }
+
+    // 删除文件
+    const paths = [
+      join(process.cwd(), image.file_path),
+      join(process.cwd(), image.thumb_path),
+      join(process.cwd(), image.preview_path)
+    ];
+
+    for (const path of paths) {
+      try {
+        await fs.unlink(path);
+      } catch (e) {
+        // 文件可能不存在，忽略
+      }
+    }
+
+    // 删除数据库记录
+    db.prepare('DELETE FROM images WHERE id = ?').run(imageId);
+  }
 }

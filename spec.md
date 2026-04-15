@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.0
-**状态**: ✅ Phase 1-4 已完成，UI 2.0 发布
+**版本**: 2.4
+**状态**: ✅ Phase 1-5 已完成，管理员系统、本地资源、删除功能上线
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -247,6 +247,11 @@ CREATE TABLE image_tags (
 20. **标签管理 API** - 获取和更新图片标签关联
 21. **相册视图页面** - Albums 视图，网格展示所有相册封面和信息
 22. **GPS 反向地理编码增强** - 接入 OpenStreetMap Nominatim API，自动获取城市名称
+23. **基础测试数据集** - 上传 10 张 CLAMP/DC/JOJO 角色图片作为测试数据
+24. **管理员系统** - Admin 账号 (`admin/jayandjeff`)，初始化脚本 (scripts/init-admin.js)
+25. **管理员删除功能** - Admin 可删除任意图片，普通用户只能删除自己的
+26. **前端认证 UI** - 导航栏 Login/Logout 按钮，用户名+管理员标识显示
+27. **前端 Bug 修复** - 修复 Albums 渲染多行字符串语法错误 (index.html:392)
 
 ### 🚧 立即可做
 暂无，核心功能已完成
@@ -254,4 +259,3 @@ CREATE TABLE image_tags (
 ### 功能增强 (可选)
 - 接入高德/百度地图 API 获取更精确的中文地址
 - 批量上传进度实时显示
-- 图片删除确认对话框

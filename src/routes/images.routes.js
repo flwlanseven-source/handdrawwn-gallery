@@ -299,8 +299,18 @@ router.post('/:id/tags', authMiddleware, async (req, res) => {
 // 删除图片
 router.delete('/:id', authMiddleware, async (req, res) => {
   try {
-    await ImageService.deleteImage(parseInt(req.params.id), req.user.id);
-    res.json({ message: 'Image deleted' });
+    const imageId = parseInt(req.params.id);
+    const image = await ImageService.getImageById(imageId);
+    if (!image) {
+      return res.status(404).json({ error: 'Image not found' });
+    }
+    // Admin can delete any image; owner can delete own
+    if (req.user.isAdmin || image.user_id === req.user.id) {
+      await ImageService.deleteImageById(imageId);
+      res.json({ message: 'Image deleted' });
+    } else {
+      res.status(403).json({ error: 'Not authorized' });
+    }
   } catch (error) {
     if (error.message === 'Image not found') {
       return res.status(404).json({ error: error.message });
