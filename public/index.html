@@ -139,9 +139,7 @@
             <span id="nav-gallery" class="cursor-pointer hover:text-gray-400 transition-colors nav-active" onclick="switchToGallery()">Gallery</span>
             <span id="nav-timeline" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTimeline()">Timeline</span>
             <span id="nav-works" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToWorks()">Works</span>
-            <span id="nav-albums" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToAlbums()">Albums</span>
             <span id="nav-locations" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToLocations()">Locations</span>
-            <span id="nav-tags" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTags()">Tags</span>
         </div>
 
         <div class="flex items-center gap-3 flex-wrap">
@@ -165,7 +163,7 @@
                     <i data-lucide="log-out" class="w-3 h-3"></i> Logout
                 </button>
             </div>
-            <button id="loginBtn" class="bg-black text-white px-3 py-1.5 rounded-full text-[10px] font-bold hover:bg-gray-700">Login</button>
+            <button id="loginBtn" class="bg-black text-white px-3 py-1.5 rounded-full text-[10px] font-bold hover:bg-gray-700">Admin</button>
         </div>
     </nav>
 
@@ -317,21 +315,27 @@
                 );
             }
             if (currentSort === 'date-desc') {
-                data.sort((a,b) => new Date(b.date) - new Date(a.date));
+                data.sort((a, b) => {
+                    const da = a.date === 'Unknown' ? 0 : new Date(a.date).getTime();
+                    const db = b.date === 'Unknown' ? 0 : new Date(b.date).getTime();
+                    return db - da;
+                });
             } else if (currentSort === 'date-asc') {
-                data.sort((a,b) => new Date(a.date) - new Date(b.date));
+                data.sort((a, b) => {
+                    const da = a.date === 'Unknown' ? Date.now() : new Date(a.date).getTime();
+                    const db = b.date === 'Unknown' ? Date.now() : new Date(b.date).getTime();
+                    return da - db;
+                });
             }
             return data;
         }
 
         function highlightNav(view) {
-            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-albums, #nav-locations, #nav-tags').forEach(el => el.classList.remove('nav-active'));
+            document.querySelectorAll('#nav-gallery, #nav-timeline, #nav-works, #nav-locations').forEach(el => el.classList.remove('nav-active'));
             if (view === 'gallery') document.getElementById('nav-gallery').classList.add('nav-active');
             if (view === 'timeline') document.getElementById('nav-timeline').classList.add('nav-active');
             if (view === 'works') document.getElementById('nav-works').classList.add('nav-active');
-            if (view === 'albums') document.getElementById('nav-albums').classList.add('nav-active');
             if (view === 'locations') document.getElementById('nav-locations').classList.add('nav-active');
-            if (view === 'tags') document.getElementById('nav-tags').classList.add('nav-active');
         }
 
         window.resetToAll = function() {
@@ -398,7 +402,7 @@
                     const firstThumb = album.thumbs.split(',')[0];
                     const date = album.firstDate ? album.firstDate.split('T')[0] : '';
 
-                    html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'album\', \'' + escapeHtml(album.album) + '\')">' +
+                    html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'album\', \'' + escapeForOnclick(album.album) + '\')">' +
                         '<div class="relative aspect-[4/3] bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden">' +
                             '<img src="' + firstThumb + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="' + escapeHtml(album.album) + '" loading="lazy">' +
                             '<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>' +
@@ -461,7 +465,7 @@
                         }).length;
 
                         if (count > 0) {
-                            html += '<button onclick="applyFilterAndRender(\'' + type + '\', \'' + escapeHtml(tag.name) + '\')" class="px-4 py-2 bg-white border border-gray-100 rounded-full text-[10px] font-bold uppercase tracking-widest hover:border-black hover:bg-black hover:text-white transition-all">' +
+                            html += '<button onclick="applyFilterAndRender(\'' + type + '\', \'' + escapeForOnclick(tag.name) + '\')" class="px-4 py-2 bg-white border border-gray-100 rounded-full text-[10px] font-bold uppercase tracking-widest hover:border-black hover:bg-black hover:text-white transition-all">' +
                                 escapeHtml(tag.name) + ' <span class="opacity-60">(' + count + ')</span></button>';
                         }
                     });
@@ -533,7 +537,7 @@
             uniqueWorks.forEach(work => {
                 const img = appData.find(item => item.work === work).thumb;
                 const count = appData.filter(item => item.work === work).length;
-                html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'work\', \'' + work + '\')">' +
+                html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'work\', \'' + escapeForOnclick(work) + '\')">' +
                             '<div class="aspect-square bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden relative">' +
                                 '<img src="' + img + '" class="w-full h-full object-cover" alt="' + work + ' cover" loading="lazy">' +
                                 '<div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>' +
@@ -588,7 +592,7 @@
                         '<div class="grid grid-cols-2 md:grid-cols-4 gap-6">';
             vals.forEach(val => {
                 const count = appData.filter(i => i[type] === val).length;
-                html += '<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender(\'' + type + '\', \'' + val + '\')">' +
+                html += '<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender(\'' + type + '\', \'' + escapeForOnclick(val) + '\')">' +
                             '<p class="serif text-2xl">' + escapeHtml(val) + '</p>' +
                             '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' Items</p>' +
                          '</div>';
@@ -621,15 +625,15 @@
             document.getElementById('modalDetailContent').innerHTML =
                 '<h2 class="serif text-5xl font-bold mb-12 tracking-tighter leading-none italic text-gray-900 border-b-2 border-black pb-8">' + escapeHtml(item.work) + '</h2>' +
                 '<div class="space-y-8 text-[11px] font-bold uppercase tracking-[0.15em]">' +
-                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'work\', \'' + item.work + '\')">' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'work\', \'' + escapeForOnclick(item.work) + '\')">' +
                         '<span class="text-gray-300 group-hover:text-black italic">/ Work</span>' +
                         '<span class="text-black">' + escapeHtml(item.work) + ' (' + getCount('work', item.work) + ')</span>' +
                     '</div>' +
-                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'char\', \'' + item.char + '\')">' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'char\', \'' + escapeForOnclick(item.char) + '\')">' +
                         '<span class="text-gray-300 group-hover:text-black italic">/ Character</span>' +
                         '<span class="text-black">' + escapeHtml(item.char) + ' (' + getCount('char', item.char) + ')</span>' +
                     '</div>' +
-                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'city\', \'' + item.city + '\')">' +
+                    '<div class="group cursor-pointer flex justify-between items-center border-b border-gray-100 pb-2 hover:border-black transition-all" onclick="filterAndClose(\'city\', \'' + escapeForOnclick(item.city) + '\')">' +
                         '<span class="text-gray-300 group-hover:text-black italic">/ Location</span>' +
                         '<span class="text-black">' + escapeHtml(item.city) + ' (' + getCount('city', item.city) + ')</span>' +
                     '</div>' +
@@ -780,6 +784,10 @@
                 if(m === '>') return '&gt;';
                 return m;
             });
+        }
+
+        function escapeForOnclick(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
         }
 
         // 删除图片

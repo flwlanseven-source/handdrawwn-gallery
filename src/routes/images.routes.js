@@ -81,6 +81,9 @@ router.get('/:id/ai-status', authMiddleware, async (req, res) => {
 // 上传图片
 router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
   try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
     if (!req.file) {
       return res.status(400).json({ error: 'No image file provided' });
     }
@@ -111,12 +114,12 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
 // 更新图片信息
 router.put('/:id', authMiddleware, async (req, res) => {
   try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
     const image = await ImageService.getImageById(parseInt(req.params.id));
     if (!image) {
       return res.status(404).json({ error: 'Image not found' });
-    }
-    if (image.user_id !== req.user.id && !req.user.isAdmin) {
-      return res.status(403).json({ error: 'Not authorized' });
     }
 
     await ImageService.updateImage(parseInt(req.params.id), req.body);
@@ -299,18 +302,16 @@ router.post('/:id/tags', authMiddleware, async (req, res) => {
 // 删除图片
 router.delete('/:id', authMiddleware, async (req, res) => {
   try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
     const imageId = parseInt(req.params.id);
     const image = await ImageService.getImageById(imageId);
     if (!image) {
       return res.status(404).json({ error: 'Image not found' });
     }
-    // Admin can delete any image; owner can delete own
-    if (req.user.isAdmin || image.user_id === req.user.id) {
-      await ImageService.deleteImageById(imageId);
-      res.json({ message: 'Image deleted' });
-    } else {
-      res.status(403).json({ error: 'Not authorized' });
-    }
+    await ImageService.deleteImageById(imageId);
+    res.json({ message: 'Image deleted' });
   } catch (error) {
     if (error.message === 'Image not found') {
       return res.status(404).json({ error: error.message });
