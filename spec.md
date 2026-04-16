@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.8
-**状态**: ✅ 强化学习反馈循环、角色知识库扩充至 20 IP / 94 角色
+**版本**: 2.10
+**状态**: ✅ 单张图片旋转、标签库 character-work 映射、编辑弹窗自动补全、Admin 标签管理
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -195,6 +195,8 @@ CREATE TABLE image_tags (
 - ✅ 详情 Modal 侧边栏（移除 Album 字段）
 - ✅ 合集数量显示和链接
 - ✅ 加载状态和错误处理
+- ✅ 编辑弹窗自动补全（work/character 模糊匹配 + 键盘导航）
+- ✅ 画廊 hover 旋转按钮 + Modal 旋转按钮
 
 ### ✅ Phase 5: EXIF 数据解析 (已完成)
 - ✅ 集成 `exif-reader` 库解析图片元数据
@@ -264,6 +266,11 @@ CREATE TABLE image_tags (
 37. **AI 识别准确率验证** - 16 张测试图 13/16 正确 (81%)，日本动漫角色 ~85%，美漫受模型训练数据限制
 38. **强化学习反馈循环** - 管理员编辑 work/character 时自动捕捉校正，AI 识别时注入相似校正参考
 39. **颜色直方图匹配** - Sharp 提取 64-bin RGB 直方图，余弦相似度过滤 (阈值 0.3，top 5)
+40. **英文标签库** - `samples/tag_library.json`，54 works / 104 characters + `character_works` 映射
+41. **编辑弹窗自动补全** - work/character 输入框实时模糊匹配标签库，支持键盘导航
+42. **Admin 标签管理** - GET/POST/PUT/DELETE `/api/images/admin/tags`，增删改标签库
+43. **AI 自动推导 work** - 识别出 character 但 work 为 Unknown/Original 时，从 character_works 自动推导
+44. **单张图片旋转** - 画廊 hover 旋转按钮 + Modal 旋转按钮，rotation 0/90/180/270 持久化
 
 ### 🚧 立即可做
 暂无，核心功能已完成
