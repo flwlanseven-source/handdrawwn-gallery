@@ -1,5 +1,6 @@
 import { getDatabase } from '../database/connection.js';
 import fs from 'fs/promises';
+import { CharacterKnowledgeService } from './character-knowledge.service.js';
 
 export class AIService {
   /**
@@ -33,7 +34,7 @@ export class AIService {
    * 构建 AI 识别的 Prompt
    */
   static buildPrompt() {
-    return `你是一个动漫手绘专家，请分析这张手绘作品图片，识别并返回以下 JSON 格式的结果：
+    let prompt = `你是一个动漫手绘专家，请分析这张手绘作品图片，识别并返回以下 JSON 格式的结果：
 
 {
   "work": "作品名称（如 One Piece, Naruto 等，如果是原创则填 Original）",
@@ -51,6 +52,20 @@ export class AIService {
 }
 
 只返回纯 JSON，不要任何其他文字。`;
+
+    // 追加角色知识库（如果已加载）
+    const knowledgeSuffix = CharacterKnowledgeService.getPromptSuffix();
+    if (knowledgeSuffix) {
+      prompt += knowledgeSuffix;
+      prompt += `识别指引：
+1. 优先将图中角色与上方参考库中的已知角色进行对比
+2. 如果角色外观特征（发型、服装、配饰、武器等）与参考库中的角色匹配，请使用参考库中的角色名称和作品名称
+3. 注意手绘风格可能导致细节不完全匹配，请关注主要特征（发型、标志性服装、武器等）
+4. 如果完全无法匹配任何已知角色，返回 Unknown
+5. 作品名称请使用英文名（如 "One Piece" 而非 "海贼王"），以便统一归类`;
+    }
+
+    return prompt;
   }
 
   /**
