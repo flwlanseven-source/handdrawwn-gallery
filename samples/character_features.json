@@ -1,10 +1,18 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "created": "2026-04-10",
+  "updated": "2026-04-16",
   "description": "动漫角色识别特征库 - 用于图像识别系统训练",
-  "total_ips": 42,
-  "total_characters": 185,
-  "key_characters": ["L", "夜神月", "蝙蝠侠", "蜘蛛侠", "哪吒", "敖丙"],
+  "total_ips": 20,
+  "total_characters": 94,
+  "key_characters": [
+    "L",
+    "夜神月",
+    "蝙蝠侠",
+    "蜘蛛侠",
+    "哪吒",
+    "敖丙"
+  ],
   "note": "本特征库基于官方设定资料编写，颜色使用十六进制代码，可用于图像识别算法的特征匹配",
   "characters": [
     {
@@ -17,9 +25,17 @@
         "eye_color": "#654321",
         "face_shape": "棱角分明，尖下巴",
         "skin_tone": "#FFE4C4",
-        "clothing": ["红色夹克 (#C41E3A)", "黄色衬衫 (#FFD700)", "蓝色领带 (#0000FF)"],
-        "accessories": ["有时戴绿色帽子"],
-        "signature_items": ["手枪"],
+        "clothing": [
+          "红色夹克 (#C41E3A)",
+          "黄色衬衫 (#FFD700)",
+          "蓝色领带 (#0000FF)"
+        ],
+        "accessories": [
+          "有时戴绿色帽子"
+        ],
+        "signature_items": [
+          "手枪"
+        ],
         "height_ratio": "高挑身材",
         "build": "瘦削"
       }
@@ -35,9 +51,17 @@
         "face_shape": "方正脸",
         "skin_tone": "#D2B48C",
         "facial_hair": "络腮胡 (#2C1B18)",
-        "clothing": ["深蓝色西装 (#1E3A5F)", "白色衬衫 (#FFFFFF)"],
-        "accessories": ["黑色礼帽 (#000000)"],
-        "signature_items": ["左轮手枪", "香烟"],
+        "clothing": [
+          "深蓝色西装 (#1E3A5F)",
+          "白色衬衫 (#FFFFFF)"
+        ],
+        "accessories": [
+          "黑色礼帽 (#000000)"
+        ],
+        "signature_items": [
+          "左轮手枪",
+          "香烟"
+        ],
         "height_ratio": "中等身材",
         "build": "健壮"
       }
@@ -52,9 +76,16 @@
         "eye_color": "#2C2C2C",
         "face_shape": "细长脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["紫色和服 (#663399)", "黑色袴裤 (#000000)"],
-        "accessories": ["草鞋"],
-        "signature_items": ["日本刀（斩铁剑）"],
+        "clothing": [
+          "紫色和服 (#663399)",
+          "黑色袴裤 (#000000)"
+        ],
+        "accessories": [
+          "草鞋"
+        ],
+        "signature_items": [
+          "日本刀（斩铁剑）"
+        ],
         "height_ratio": "高挑",
         "build": "精瘦"
       }
@@ -69,9 +100,17 @@
         "eye_color": "#50C878",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["紧身连衣裙（多色）", "红色连衣裙 (#DC143C)"],
-        "accessories": ["高跟鞋", "耳环"],
-        "signature_items": ["手枪"],
+        "clothing": [
+          "紧身连衣裙（多色）",
+          "红色连衣裙 (#DC143C)"
+        ],
+        "accessories": [
+          "高跟鞋",
+          "耳环"
+        ],
+        "signature_items": [
+          "手枪"
+        ],
         "height_ratio": "167cm",
         "build": "丰满曲线"
       }
@@ -87,9 +126,16 @@
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
         "facial_hair": "灰色络腮胡",
-        "clothing": ["深蓝色警服 (#191970)", "卡其色风衣 (#D2B48C)"],
-        "accessories": ["警帽"],
-        "signature_items": ["手铐"],
+        "clothing": [
+          "深蓝色警服 (#191970)",
+          "卡其色风衣 (#D2B48C)"
+        ],
+        "accessories": [
+          "警帽"
+        ],
+        "signature_items": [
+          "手铐"
+        ],
         "height_ratio": "181cm",
         "build": "微胖"
       }
@@ -104,9 +150,19 @@
         "eye_color": "#0000FF",
         "face_shape": "圆脸（儿童）",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色西装外套 (#1E90FF)", "红色领结 (#FF0000)", "灰色短裤 (#808080)"],
-        "accessories": ["黑框眼镜", "脚力增强鞋"],
-        "signature_items": ["领结型变声器", "手表型麻醉枪"],
+        "clothing": [
+          "蓝色西装外套 (#1E90FF)",
+          "红色领结 (#FF0000)",
+          "灰色短裤 (#808080)"
+        ],
+        "accessories": [
+          "黑框眼镜",
+          "脚力增强鞋"
+        ],
+        "signature_items": [
+          "领结型变声器",
+          "手表型麻醉枪"
+        ],
         "height_ratio": "儿童体型",
         "build": "瘦小"
       }
@@ -121,7 +177,11 @@
         "eye_color": "#0000FF",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色西装外套 (#0000CD)", "白色衬衫 (#FFFFFF)", "红色领带 (#DC143C)"],
+        "clothing": [
+          "蓝色西装外套 (#0000CD)",
+          "白色衬衫 (#FFFFFF)",
+          "红色领带 (#DC143C)"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "174cm",
@@ -138,9 +198,18 @@
         "eye_color": "#0000FF",
         "face_shape": "精致瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["白色礼服 (#FFFFFF)", "白色披风（内衬红色#DC143C）"],
-        "accessories": ["白色高礼帽 (#FFFFFF)", "单片眼镜（银色）"],
-        "signature_items": ["滑翔翼", "扑克牌枪"],
+        "clothing": [
+          "白色礼服 (#FFFFFF)",
+          "白色披风（内衬红色#DC143C）"
+        ],
+        "accessories": [
+          "白色高礼帽 (#FFFFFF)",
+          "单片眼镜（银色）"
+        ],
+        "signature_items": [
+          "滑翔翼",
+          "扑克牌枪"
+        ],
         "height_ratio": "174cm",
         "build": "瘦削"
       }
@@ -155,8 +224,13 @@
         "eye_color": "#8B4513",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["校服（深蓝色#191970）", "红色毛衣 (#DC143C)"],
-        "accessories": ["红色发带 (#FF0000)"],
+        "clothing": [
+          "校服（深蓝色#191970）",
+          "红色毛衣 (#DC143C)"
+        ],
+        "accessories": [
+          "红色发带 (#FF0000)"
+        ],
         "signature_items": [],
         "height_ratio": "160cm",
         "build": "苗条"
@@ -173,9 +247,17 @@
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
         "facial_hair": "棕色络腮胡",
-        "clothing": ["深蓝色西装 (#000080)", "白色衬衫 (#FFFFFF)", "绿色领带 (#008000)"],
-        "accessories": ["黑框眼镜"],
-        "signature_items": ["香烟"],
+        "clothing": [
+          "深蓝色西装 (#000080)",
+          "白色衬衫 (#FFFFFF)",
+          "绿色领带 (#008000)"
+        ],
+        "accessories": [
+          "黑框眼镜"
+        ],
+        "signature_items": [
+          "香烟"
+        ],
         "height_ratio": "中等",
         "build": "微胖，有啤酒肚"
       }
@@ -190,9 +272,15 @@
         "eye_color": "#006400",
         "face_shape": "冷峻棱角",
         "skin_tone": "#FFE4C4",
-        "clothing": ["黑色针织帽 (#000000)", "黑色风衣 (#000000)", "黑色 T 恤"],
+        "clothing": [
+          "黑色针织帽 (#000000)",
+          "黑色风衣 (#000000)",
+          "黑色 T 恤"
+        ],
         "accessories": [],
-        "signature_items": ["狙击步枪"],
+        "signature_items": [
+          "狙击步枪"
+        ],
         "height_ratio": "188cm",
         "build": "健壮"
       }
@@ -207,7 +295,10 @@
         "eye_color": "#0000FF",
         "face_shape": "精致",
         "skin_tone": "#D2691E",
-        "clothing": ["蓝色西装 (#0000CD)", "咖啡厅制服（白色#FFFFFF + 绿色#008000）"],
+        "clothing": [
+          "蓝色西装 (#0000CD)",
+          "咖啡厅制服（白色#FFFFFF + 绿色#008000）"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "175cm",
@@ -224,8 +315,13 @@
         "eye_color": "#0000FF",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["红色毛衣 (#DC143C)", "灰色裙子 (#808080)"],
-        "accessories": ["蓝色眼镜"],
+        "clothing": [
+          "红色毛衣 (#DC143C)",
+          "灰色裙子 (#808080)"
+        ],
+        "accessories": [
+          "蓝色眼镜"
+        ],
         "signature_items": [],
         "height_ratio": "儿童体型",
         "build": "瘦小"
@@ -241,12 +337,25 @@
         "eye_color": "#000000",
         "face_shape": "圆形",
         "skin_tone": "#00BFFF",
-        "clothing": ["无（蓝色机器猫身体）"],
-        "accessories": ["红色项圈 (#FF0000)", "黄色铃铛 (#FFD700)"],
-        "signature_items": ["四次元百宝袋（腹部）", "竹蜻蜓"],
+        "clothing": [
+          "无（蓝色机器猫身体）"
+        ],
+        "accessories": [
+          "红色项圈 (#FF0000)",
+          "黄色铃铛 (#FFD700)"
+        ],
+        "signature_items": [
+          "四次元百宝袋（腹部）",
+          "竹蜻蜓"
+        ],
         "height_ratio": "129.3cm",
         "build": "圆滚",
-        "unique_features": ["无耳朵", "红色圆鼻子 (#FF0000)", "白色脸部", "六根胡须"]
+        "unique_features": [
+          "无耳朵",
+          "红色圆鼻子 (#FF0000)",
+          "白色脸部",
+          "六根胡须"
+        ]
       }
     },
     {
@@ -259,8 +368,13 @@
         "eye_color": "#000000",
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["黄色 T 恤 (#FFD700)", "蓝色短裤 (#0000FF)"],
-        "accessories": ["黑框眼镜"],
+        "clothing": [
+          "黄色 T 恤 (#FFD700)",
+          "蓝色短裤 (#0000FF)"
+        ],
+        "accessories": [
+          "黑框眼镜"
+        ],
         "signature_items": [],
         "height_ratio": "136cm",
         "build": "瘦小"
@@ -276,8 +390,13 @@
         "eye_color": "#8B4513",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["粉色连衣裙 (#FFC0CB)", "白色袜子"],
-        "accessories": ["紫色蝴蝶结 (#800080)"],
+        "clothing": [
+          "粉色连衣裙 (#FFC0CB)",
+          "白色袜子"
+        ],
+        "accessories": [
+          "紫色蝴蝶结 (#800080)"
+        ],
         "signature_items": [],
         "height_ratio": "136cm",
         "build": "苗条"
@@ -293,9 +412,14 @@
         "eye_color": "#000000",
         "face_shape": "方脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["橙色条纹 T 恤 (#FFA500)", "绿色短裤 (#008000)"],
+        "clothing": [
+          "橙色条纹 T 恤 (#FFA500)",
+          "绿色短裤 (#008000)"
+        ],
         "accessories": [],
-        "signature_items": ["棒球棒"],
+        "signature_items": [
+          "棒球棒"
+        ],
         "height_ratio": "140cm",
         "build": "粗壮"
       }
@@ -310,7 +434,10 @@
         "eye_color": "#000000",
         "face_shape": "狐狸脸，尖下巴",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色 T 恤 (#00BFFF)", "绿色短裤 (#008000)"],
+        "clothing": [
+          "蓝色 T 恤 (#00BFFF)",
+          "绿色短裤 (#008000)"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "135cm",
@@ -327,7 +454,12 @@
         "eye_color": "#000000",
         "face_shape": "普通圆脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["黄色紧身衣 (#FFD700)", "白色披风 (#FFFFFF)", "红色手套 (#FF0000)", "红色靴子 (#FF0000)"],
+        "clothing": [
+          "黄色紧身衣 (#FFD700)",
+          "白色披风 (#FFFFFF)",
+          "红色手套 (#FF0000)",
+          "红色靴子 (#FF0000)"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "175cm",
@@ -345,12 +477,19 @@
         "eye_color": "#00FF00",
         "face_shape": "精致",
         "skin_tone": "#FFE4C4",
-        "clothing": ["黑色紧身衣 (#000000)（带有黄色装饰#FFD700）"],
+        "clothing": [
+          "黑色紧身衣 (#000000)（带有黄色装饰#FFD700）"
+        ],
         "accessories": [],
-        "signature_items": ["机械手臂", "焚毁炮（掌心）"],
+        "signature_items": [
+          "机械手臂",
+          "焚毁炮（掌心）"
+        ],
         "height_ratio": "178cm",
         "build": "健壮（改造人）",
-        "unique_features": ["机械身体（银灰色#C0C0C0）"]
+        "unique_features": [
+          "机械身体（银灰色#C0C0C0）"
+        ]
       }
     },
     {
@@ -364,9 +503,13 @@
         "face_shape": "皱纹明显",
         "skin_tone": "#FFE4C4",
         "facial_hair": "白色胡须",
-        "clothing": ["深蓝色武术服 (#191970)"],
+        "clothing": [
+          "深蓝色武术服 (#191970)"
+        ],
         "accessories": [],
-        "signature_items": ["拐杖（木质#8B4513）"],
+        "signature_items": [
+          "拐杖（木质#8B4513）"
+        ],
         "height_ratio": "矮小",
         "build": "精瘦"
       }
@@ -381,12 +524,20 @@
         "eye_color": "#000000",
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["红色背心 (#FF0000)", "蓝色短裤 (#0000FF)", "草鞋"],
-        "accessories": ["草帽（黄色#FFD700）"],
+        "clothing": [
+          "红色背心 (#FF0000)",
+          "蓝色短裤 (#0000FF)",
+          "草鞋"
+        ],
+        "accessories": [
+          "草帽（黄色#FFD700）"
+        ],
         "signature_items": [],
         "height_ratio": "174cm",
         "build": "瘦削",
-        "unique_features": ["左眼下方疤痕 (#8B0000)"]
+        "unique_features": [
+          "左眼下方疤痕 (#8B0000)"
+        ]
       }
     },
     {
@@ -399,12 +550,22 @@
         "eye_color": "#000000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["绿色肚兜 (#006400)", "黑色腰带 (#000000)", "白色裤子 (#FFFFFF)"],
-        "accessories": ["绿色头巾 (#008000)"],
-        "signature_items": ["三把刀（和道一文字、雪走、三代鬼彻）"],
+        "clothing": [
+          "绿色肚兜 (#006400)",
+          "黑色腰带 (#000000)",
+          "白色裤子 (#FFFFFF)"
+        ],
+        "accessories": [
+          "绿色头巾 (#008000)"
+        ],
+        "signature_items": [
+          "三把刀（和道一文字、雪走、三代鬼彻）"
+        ],
         "height_ratio": "181cm",
         "build": "健壮",
-        "unique_features": ["左眼刀疤 (#8B0000)"]
+        "unique_features": [
+          "左眼刀疤 (#8B0000)"
+        ]
       }
     },
     {
@@ -417,12 +578,19 @@
         "eye_color": "#000000",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["白色 T 恤 (#FFFFFF)", "蓝色牛仔裤 (#0000FF)"],
+        "clothing": [
+          "白色 T 恤 (#FFFFFF)",
+          "蓝色牛仔裤 (#0000FF)"
+        ],
         "accessories": [],
-        "signature_items": ["天候棒"],
+        "signature_items": [
+          "天候棒"
+        ],
         "height_ratio": "170cm",
         "build": "苗条曲线",
-        "unique_features": ["左臂纹身（橘子#FFA500）"]
+        "unique_features": [
+          "左臂纹身（橘子#FFA500）"
+        ]
       }
     },
     {
@@ -435,12 +603,19 @@
         "eye_color": "#000000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["黑色西装 (#000000)", "白色衬衫 (#FFFFFF)", "蓝色领带 (#0000FF)"],
+        "clothing": [
+          "黑色西装 (#000000)",
+          "白色衬衫 (#FFFFFF)",
+          "蓝色领带 (#0000FF)"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "180cm",
         "build": "健壮",
-        "unique_features": ["卷曲眉毛（螺旋状）", "嘴里常有香烟"]
+        "unique_features": [
+          "卷曲眉毛（螺旋状）",
+          "嘴里常有香烟"
+        ]
       }
     },
     {
@@ -453,12 +628,18 @@
         "eye_color": "#000000",
         "face_shape": "圆脸",
         "skin_tone": "#8B4513",
-        "clothing": ["蓝色帽子（带有白色 X 标志#FFFFFF）"],
+        "clothing": [
+          "蓝色帽子（带有白色 X 标志#FFFFFF）"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "矮小",
         "build": "小驯鹿体型",
-        "unique_features": ["粉色鼻子 (#FFC0CB)", "驯鹿角（棕色#8B4513）", "蓝色身体"]
+        "unique_features": [
+          "粉色鼻子 (#FFC0CB)",
+          "驯鹿角（棕色#8B4513）",
+          "蓝色身体"
+        ]
       }
     },
     {
@@ -471,7 +652,11 @@
         "eye_color": "#000000",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["紫色上衣 (#800080)", "蓝色牛仔裤 (#0000FF)", "高跟靴"],
+        "clothing": [
+          "紫色上衣 (#800080)",
+          "蓝色牛仔裤 (#0000FF)",
+          "高跟靴"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "188cm",
@@ -489,12 +674,21 @@
         "eye_color": "#000000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色牛仔裤 (#0000FF)", "草鞋"],
-        "accessories": ["橙色帽子（带有笑脸#FFA500）"],
+        "clothing": [
+          "蓝色牛仔裤 (#0000FF)",
+          "草鞋"
+        ],
+        "accessories": [
+          "橙色帽子（带有笑脸#FFA500）"
+        ],
         "signature_items": [],
         "height_ratio": "185cm",
         "build": "健壮",
-        "unique_features": ["裸露上身", "背部纹身（白胡子海贼团标志#FF4500）", "雀斑（#8B4513）"]
+        "unique_features": [
+          "裸露上身",
+          "背部纹身（白胡子海贼团标志#FF4500）",
+          "雀斑（#8B4513）"
+        ]
       }
     },
     {
@@ -507,12 +701,19 @@
         "eye_color": "#0000FF",
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["橙色运动服 (#FF8C00)", "黑色裤子 (#000000)"],
-        "accessories": ["蓝色护额（木叶标志#0000FF）"],
+        "clothing": [
+          "橙色运动服 (#FF8C00)",
+          "黑色裤子 (#000000)"
+        ],
+        "accessories": [
+          "蓝色护额（木叶标志#0000FF）"
+        ],
         "signature_items": [],
         "height_ratio": "166cm",
         "build": "健壮",
-        "unique_features": ["脸颊三道胡须状纹身 (#8B4513)"]
+        "unique_features": [
+          "脸颊三道胡须状纹身 (#8B4513)"
+        ]
       }
     },
     {
@@ -525,12 +726,21 @@
         "eye_color": "#000000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色高领衣 (#000080)", "白色短裤 (#FFFFFF)"],
-        "accessories": ["蓝色护额（划掉木叶标志）"],
-        "signature_items": ["草薙剑"],
+        "clothing": [
+          "蓝色高领衣 (#000080)",
+          "白色短裤 (#FFFFFF)"
+        ],
+        "accessories": [
+          "蓝色护额（划掉木叶标志）"
+        ],
+        "signature_items": [
+          "草薙剑"
+        ],
         "height_ratio": "168cm",
         "build": "健壮",
-        "unique_features": ["写轮眼（红色#FF0000，后期）"]
+        "unique_features": [
+          "写轮眼（红色#FF0000，后期）"
+        ]
       }
     },
     {
@@ -543,12 +753,22 @@
         "eye_color": "#000000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["绿色马甲 (#006400)", "蓝色面罩遮住下半脸 (#0000FF)", "黑色长袖"],
-        "accessories": ["蓝色护额（遮住左眼）"],
-        "signature_items": ["亲热天堂（书）"],
+        "clothing": [
+          "绿色马甲 (#006400)",
+          "蓝色面罩遮住下半脸 (#0000FF)",
+          "黑色长袖"
+        ],
+        "accessories": [
+          "蓝色护额（遮住左眼）"
+        ],
+        "signature_items": [
+          "亲热天堂（书）"
+        ],
         "height_ratio": "181cm",
         "build": "健壮",
-        "unique_features": ["写轮眼（左眼，红色#FF0000）"]
+        "unique_features": [
+          "写轮眼（左眼，红色#FF0000）"
+        ]
       }
     },
     {
@@ -561,12 +781,19 @@
         "eye_color": "#00FF00",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["红色连衣裙 (#FF0000)", "黑色短裤 (#000000)"],
-        "accessories": ["白色护额 (#FFFFFF)"],
+        "clothing": [
+          "红色连衣裙 (#FF0000)",
+          "黑色短裤 (#000000)"
+        ],
+        "accessories": [
+          "白色护额 (#FFFFFF)"
+        ],
         "signature_items": [],
         "height_ratio": "161cm",
         "build": "苗条",
-        "unique_features": ["宽额头"]
+        "unique_features": [
+          "宽额头"
+        ]
       }
     },
     {
@@ -580,12 +807,18 @@
         "face_shape": "方正",
         "skin_tone": "#FFE4C4",
         "facial_hair": "白色胡须",
-        "clothing": ["红色外衣 (#DC143C)", "木屐（棕色#8B4513）"],
+        "clothing": [
+          "红色外衣 (#DC143C)",
+          "木屐（棕色#8B4513）"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "191cm",
         "build": "高大健壮",
-        "unique_features": ["鼻尖下方有胡须", "额头有护额"]
+        "unique_features": [
+          "鼻尖下方有胡须",
+          "额头有护额"
+        ]
       }
     },
     {
@@ -598,9 +831,16 @@
         "eye_color": "#008000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "绿色披风（带调查兵团徽章#006400）"],
-        "accessories": ["立体机动装置"],
-        "signature_items": ["双刀"],
+        "clothing": [
+          "调查兵团制服（浅棕色#D2B48C）",
+          "绿色披风（带调查兵团徽章#006400）"
+        ],
+        "accessories": [
+          "立体机动装置"
+        ],
+        "signature_items": [
+          "双刀"
+        ],
         "height_ratio": "170cm",
         "build": "健壮"
       }
@@ -615,9 +855,16 @@
         "eye_color": "#808080",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "绿色披风 (#006400)"],
-        "accessories": ["红色围巾 (#FF0000)"],
-        "signature_items": ["双刀"],
+        "clothing": [
+          "调查兵团制服（浅棕色#D2B48C）",
+          "绿色披风 (#006400)"
+        ],
+        "accessories": [
+          "红色围巾 (#FF0000)"
+        ],
+        "signature_items": [
+          "双刀"
+        ],
         "height_ratio": "170cm",
         "build": "健壮苗条",
         "expression": "冷峻"
@@ -633,7 +880,10 @@
         "eye_color": "#00BFFF",
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "绿色披风 (#006400)"],
+        "clothing": [
+          "调查兵团制服（浅棕色#D2B48C）",
+          "绿色披风 (#006400)"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "163cm",
@@ -650,9 +900,14 @@
         "eye_color": "#808080",
         "face_shape": "冷峻棱角",
         "skin_tone": "#FFE4C4",
-        "clothing": ["调查兵团制服（浅棕色#D2B48C）", "白色围巾（后期#FFFFFF）"],
+        "clothing": [
+          "调查兵团制服（浅棕色#D2B48C）",
+          "白色围巾（后期#FFFFFF）"
+        ],
         "accessories": [],
-        "signature_items": ["双刀"],
+        "signature_items": [
+          "双刀"
+        ],
         "height_ratio": "160cm",
         "build": "精干健壮",
         "expression": "冷漠"
@@ -668,9 +923,15 @@
         "eye_color": "#8B4513",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["白色衬衫 (#FFFFFF)", "黑色西装外套 (#000000)", "红色领带 (#DC143C)"],
+        "clothing": [
+          "白色衬衫 (#FFFFFF)",
+          "黑色西装外套 (#000000)",
+          "红色领带 (#DC143C)"
+        ],
         "accessories": [],
-        "signature_items": ["死亡笔记"],
+        "signature_items": [
+          "死亡笔记"
+        ],
         "height_ratio": "179cm",
         "build": "健壮"
       }
@@ -686,11 +947,19 @@
         "face_shape": "瓜子脸",
         "skin_tone": "#FFFAF0",
         "accessories": [],
-        "clothing": ["白色 T 恤 (#FFFFFF)", "蓝色牛仔裤 (#0000FF)"],
-        "signature_items": ["死亡笔记"],
+        "clothing": [
+          "白色 T 恤 (#FFFFFF)",
+          "蓝色牛仔裤 (#0000FF)"
+        ],
+        "signature_items": [
+          "死亡笔记"
+        ],
         "height_ratio": "179cm",
         "build": "瘦削",
-        "unique_features": ["深色眼圈（黑眼圈#2C2C2C）", "常蹲坐"]
+        "unique_features": [
+          "深色眼圈（黑眼圈#2C2C2C）",
+          "常蹲坐"
+        ]
       }
     },
     {
@@ -703,12 +972,21 @@
         "eye_color": "#FF0000",
         "face_shape": "骷髅状",
         "skin_tone": "#696969",
-        "clothing": ["黑色破烂斗篷 (#000000)"],
+        "clothing": [
+          "黑色破烂斗篷 (#000000)"
+        ],
         "accessories": [],
-        "signature_items": ["死亡笔记", "苹果（红色#FF0000）"],
+        "signature_items": [
+          "死亡笔记",
+          "苹果（红色#FF0000）"
+        ],
         "height_ratio": "高大",
         "build": "瘦高",
-        "unique_features": ["灰色皮肤", "黑色翅膀", "四肢细长"]
+        "unique_features": [
+          "灰色皮肤",
+          "黑色翅膀",
+          "四肢细长"
+        ]
       }
     },
     {
@@ -721,12 +999,17 @@
         "eye_color": "#0000FF",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色西装 (#0000CD)", "绅士帽（黑色#000000）"],
+        "clothing": [
+          "蓝色西装 (#0000CD)",
+          "绅士帽（黑色#000000）"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "195cm",
         "build": "肌肉发达",
-        "unique_features": ["乔斯达家族星形胎记（左肩）"]
+        "unique_features": [
+          "乔斯达家族星形胎记（左肩）"
+        ]
       }
     },
     {
@@ -739,7 +1022,10 @@
         "eye_color": "#0000FF",
         "face_shape": "棱角分明",
         "skin_tone": "#D2691E",
-        "clothing": ["绿色夹克 (#006400)", "红色围巾 (#DC143C)"],
+        "clothing": [
+          "绿色夹克 (#006400)",
+          "红色围巾 (#DC143C)"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "195cm",
@@ -756,11 +1042,23 @@
         "eye_color": "#00FF00",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["黑色长外套 (#000000)", "学生制服"],
-        "accessories": ["白色帽子（与头发融合#FFFFFF）"],
-        "signature_items": [],
+        "clothing": [
+          "深绿色长外套 (#006400)",
+          "学生制服",
+          "金色链子装饰"
+        ],
+        "accessories": [
+          "帽子（与头发融合，深绿色#006400）"
+        ],
+        "signature_items": [
+          "金色链子（挂在衣领上）"
+        ],
         "height_ratio": "195cm",
-        "build": "肌肉发达"
+        "build": "肌肉发达",
+        "unique_features": [
+          "手指前方姿势（标志性动作）",
+          "深绿色系外套"
+        ]
       }
     },
     {
@@ -773,7 +1071,10 @@
         "eye_color": "#8B4513",
         "face_shape": "棱角分明",
         "skin_tone": "#D2691E",
-        "clothing": ["紫色校服 (#800080)", "白色衬衫"],
+        "clothing": [
+          "紫色校服 (#800080)",
+          "白色衬衫"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "180cm",
@@ -790,7 +1091,10 @@
         "eye_color": "#FF0000",
         "face_shape": "棱角分明",
         "skin_tone": "#FFFAF0",
-        "clothing": ["黑色紧身衣 (#000000)", "金色装饰"],
+        "clothing": [
+          "黑色紧身衣 (#000000)",
+          "金色装饰"
+        ],
         "accessories": [],
         "signature_items": [],
         "height_ratio": "195cm",
@@ -808,8 +1112,13 @@
         "eye_color": "#00FF00",
         "face_shape": "棱角分明",
         "skin_tone": "#FFE4C4",
-        "clothing": ["深色西装（黑色#2C2C2C）", "条纹领带"],
-        "accessories": ["心形袖扣"],
+        "clothing": [
+          "深色西装（黑色#2C2C2C）",
+          "条纹领带"
+        ],
+        "accessories": [
+          "心形袖扣"
+        ],
         "signature_items": [],
         "height_ratio": "175cm",
         "build": "健壮"
@@ -825,9 +1134,17 @@
         "eye_color": "#00BFFF",
         "face_shape": "圆脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色水手服 (#00BFFF)", "白色衬衫"],
-        "accessories": ["红色蝴蝶结 (#FF0000)", "月亮胸针"],
-        "signature_items": ["月之棒"],
+        "clothing": [
+          "蓝色水手服 (#00BFFF)",
+          "白色衬衫"
+        ],
+        "accessories": [
+          "红色蝴蝶结 (#FF0000)",
+          "月亮胸针"
+        ],
+        "signature_items": [
+          "月之棒"
+        ],
         "height_ratio": "150cm",
         "build": "苗条"
       }
@@ -842,9 +1159,15 @@
         "eye_color": "#00BFFF",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["蓝色水手服"],
-        "accessories": ["蓝色蝴蝶结"],
-        "signature_items": ["水星棒"],
+        "clothing": [
+          "蓝色水手服"
+        ],
+        "accessories": [
+          "蓝色蝴蝶结"
+        ],
+        "signature_items": [
+          "水星棒"
+        ],
         "height_ratio": "155cm",
         "build": "苗条"
       }
@@ -859,9 +1182,16 @@
         "eye_color": "#800080",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["红色水手服 (#FF0000)", "巫女服（白色#FFFFFF + 红色#FF0000）"],
-        "accessories": ["红色蝴蝶结"],
-        "signature_items": ["火星棒"],
+        "clothing": [
+          "红色水手服 (#FF0000)",
+          "巫女服（白色#FFFFFF + 红色#FF0000）"
+        ],
+        "accessories": [
+          "红色蝴蝶结"
+        ],
+        "signature_items": [
+          "火星棒"
+        ],
         "height_ratio": "157cm",
         "build": "苗条"
       }
@@ -876,9 +1206,15 @@
         "eye_color": "#008000",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["绿色水手服 (#008000)"],
-        "accessories": ["粉色蝴蝶结 (#FFC0CB)"],
-        "signature_items": ["木星棒"],
+        "clothing": [
+          "绿色水手服 (#008000)"
+        ],
+        "accessories": [
+          "粉色蝴蝶结 (#FFC0CB)"
+        ],
+        "signature_items": [
+          "木星棒"
+        ],
         "height_ratio": "175cm",
         "build": "高挑健壮"
       }
@@ -893,11 +1229,1103 @@
         "eye_color": "#00BFFF",
         "face_shape": "瓜子脸",
         "skin_tone": "#FFE4C4",
-        "clothing": ["橙色水手服 (#FFA500)"],
-        "accessories": ["红色蝴蝶结 (#FF0000)", "橙色蝴蝶结发饰"],
-        "signature_items": ["金星棒"],
+        "clothing": [
+          "橙色水手服 (#FFA500)"
+        ],
+        "accessories": [
+          "红色蝴蝶结 (#FF0000)",
+          "橙色蝴蝶结发饰"
+        ],
+        "signature_items": [
+          "金星棒"
+        ],
         "height_ratio": "160cm",
         "build": "苗条"
+      }
+    },
+    {
+      "id": "marvel_001",
+      "name": "钢铁侠 (Iron Man)",
+      "ip": "漫威 (Marvel)",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色短发，有胡须",
+        "eye_color": "#8B4513",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "山羊胡",
+        "clothing": [
+          "红金色战甲 (#DC143A + #FFD700)"
+        ],
+        "accessories": [
+          "头盔面罩"
+        ],
+        "signature_items": [
+          "胸口弧形反应炉（蓝色#00BFFF）"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "弧形反应炉发光（胸口中央）"
+        ]
+      }
+    },
+    {
+      "id": "marvel_002",
+      "name": "美国队长 (Captain America)",
+      "ip": "漫威 (Marvel)",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色短发",
+        "eye_color": "#0000FF",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "蓝色紧身战衣 (#0000FF)",
+          "红色条纹装饰 (#DC143C)",
+          "白色星星图案"
+        ],
+        "accessories": [
+          "蓝色头盔（白色 A 标志#FFFFFF）"
+        ],
+        "signature_items": [
+          "振金盾牌（红白蓝同心圆）"
+        ],
+        "build": "肌肉发达",
+        "unique_features": [
+          "胸前白色星形标志"
+        ]
+      }
+    },
+    {
+      "id": "marvel_003",
+      "name": "绿巨人 (Hulk)",
+      "ip": "漫威 (Marvel)",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，变身时蓬乱",
+        "eye_color": "#00FF00",
+        "face_shape": "方正粗犷",
+        "skin_tone": "#00FF00",
+        "clothing": [
+          "紫色破短裤 (#800080)"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "极度肌肉发达，巨大体型",
+        "unique_features": [
+          "全身绿色皮肤 (#00FF00)",
+          "体型巨大"
+        ]
+      }
+    },
+    {
+      "id": "marvel_004",
+      "name": "黑寡妇 (Black Widow)",
+      "ip": "漫威 (Marvel)",
+      "visual_features": {
+        "hair_color": "#DC143C",
+        "hair_style": "红色长发",
+        "eye_color": "#008000",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "黑色紧身战斗服 (#000000)"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "腕部电击器"
+        ],
+        "build": "苗条健壮",
+        "unique_features": [
+          "红色长发是标志性特征"
+        ]
+      }
+    },
+    {
+      "id": "marvel_005",
+      "name": "奇异博士 (Doctor Strange)",
+      "ip": "漫威 (Marvel)",
+      "visual_features": {
+        "hair_color": "#808080",
+        "hair_style": "黑色短发，鬓角有灰白",
+        "eye_color": "#8B4513",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "黑色山羊胡",
+        "clothing": [
+          "蓝色长袍 (#00008B)",
+          "红色披风（金色装饰#DC143C）"
+        ],
+        "accessories": [
+          "阿戈摩托之眼（绿色#00FF00）"
+        ],
+        "signature_items": [
+          "悬戒（施法手势）"
+        ],
+        "build": "瘦削",
+        "unique_features": [
+          "阿戈摩托之眼是标志性饰品"
+        ]
+      }
+    },
+    {
+      "id": "marvel_006",
+      "name": "死侍 (Deadpool)",
+      "ip": "漫威 (Marvel)",
+      "visual_features": {
+        "hair_color": "无",
+        "hair_style": "无（被面罩覆盖）",
+        "eye_color": "#FFFFFF",
+        "face_shape": "被面罩覆盖",
+        "skin_tone": "被面罩覆盖",
+        "clothing": [
+          "红色紧身战衣 (#DC143C)",
+          "黑色装饰 (#000000)"
+        ],
+        "accessories": [
+          "全脸面罩（红色，白色眼睛）"
+        ],
+        "signature_items": [
+          "双刀",
+          "双枪"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "红黑色战衣 + 白色大眼面罩"
+        ]
+      }
+    },
+    {
+      "id": "dc_001",
+      "name": "蝙蝠侠 (Batman)",
+      "ip": "DC 宇宙",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发",
+        "eye_color": "#0000FF",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "深灰色战衣 (#2C2C2C)",
+          "黄色腰带 (#FFD700)"
+        ],
+        "accessories": [
+          "蝙蝠头罩（黑色#000000，尖耳）"
+        ],
+        "signature_items": [
+          "蝙蝠镖",
+          "抓钩枪"
+        ],
+        "build": "肌肉发达",
+        "unique_features": [
+          "蝙蝠头罩尖耳",
+          "胸前蝙蝠标志"
+        ]
+      }
+    },
+    {
+      "id": "dc_002",
+      "name": "超人 (Superman)",
+      "ip": "DC 宇宙",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，前额标志性卷发",
+        "eye_color": "#0000FF",
+        "face_shape": "棱角分明，方正",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "蓝色紧身战衣 (#0000FF)",
+          "红色披风 (#DC143C)",
+          "红色短裤"
+        ],
+        "accessories": [
+          "红色靴子"
+        ],
+        "signature_items": [],
+        "build": "肌肉发达，高大",
+        "unique_features": [
+          "胸前红色 S 标志（黄色菱形背景）",
+          "红色披风"
+        ]
+      }
+    },
+    {
+      "id": "dc_003",
+      "name": "神奇女侠 (Wonder Woman)",
+      "ip": "DC 宇宙",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长波浪发",
+        "eye_color": "#0000FF",
+        "face_shape": "瓜子脸，精致",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "红色胸甲 (#DC143C)",
+          "蓝色短裤（白色星星#FFFFFF）",
+          "金色腰带"
+        ],
+        "accessories": [
+          "银色护腕 (#C0C0C0)",
+          "金色头冠（红色星#FFD700）"
+        ],
+        "signature_items": [
+          "真言套索（金色#FFD700）"
+        ],
+        "build": "健壮苗条",
+        "unique_features": [
+          "金色头冠 + 红色星",
+          "银色护腕"
+        ]
+      }
+    },
+    {
+      "id": "dc_004",
+      "name": "小丑 (Joker)",
+      "ip": "DC 宇宙",
+      "visual_features": {
+        "hair_color": "#00FF00",
+        "hair_style": "绿色蓬乱短发",
+        "eye_color": "#000000",
+        "face_shape": "消瘦，笑容夸张",
+        "skin_tone": "#FFFFFF",
+        "clothing": [
+          "紫色西装 (#800080)",
+          "绿色马甲 (#008000)",
+          "橙色衬衫"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "Joker 卡片"
+        ],
+        "build": "瘦削",
+        "unique_features": [
+          "白色皮肤",
+          "绿色头发",
+          "红色咧嘴笑容",
+          "黑眼圈"
+        ]
+      }
+    },
+    {
+      "id": "ss_001",
+      "name": "星矢 (天马座)",
+      "ip": "圣斗士星矢",
+      "visual_features": {
+        "hair_color": "#8B4513",
+        "hair_style": "棕色刺猬头",
+        "eye_color": "#8B4513",
+        "face_shape": "年轻坚毅",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "天马座青铜圣衣（蓝色#00BFFF）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "天马流星拳"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "圣衣护肩有天马翅膀造型",
+          "额头常有伤痕"
+        ]
+      }
+    },
+    {
+      "id": "ss_002",
+      "name": "紫龙 (天龙座)",
+      "ip": "圣斗士星矢",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，马尾",
+        "eye_color": "#000000",
+        "face_shape": "东方特征，清秀",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "天龙座青铜圣衣（绿色#008000）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "庐山升龙霸"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "闭眼时小宇宙最强",
+          "左手龙盾"
+        ]
+      }
+    },
+    {
+      "id": "ss_003",
+      "name": "冰河 (白鸟座)",
+      "ip": "圣斗士星矢",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色中长发",
+        "eye_color": "#00BFFF",
+        "face_shape": "清秀",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "白鸟座青铜圣衣（白色#FFFFFF + 浅蓝色）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "钻石星尘拳"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "圣衣以白色和浅蓝色为主"
+        ]
+      }
+    },
+    {
+      "id": "ss_004",
+      "name": "瞬 (仙女座)",
+      "ip": "圣斗士星矢",
+      "visual_features": {
+        "hair_color": "#FFC0CB",
+        "hair_style": "粉色短发",
+        "eye_color": "#00BFFF",
+        "face_shape": "秀美，偏中性",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "仙女座青铜圣衣（绿色#008000 + 粉色）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "星云锁链"
+        ],
+        "build": "瘦削",
+        "unique_features": [
+          "粉色头发",
+          "外貌偏柔美"
+        ]
+      }
+    },
+    {
+      "id": "ss_005",
+      "name": "一辉 (凤凰座)",
+      "ip": "圣斗士星矢",
+      "visual_features": {
+        "hair_color": "#800080",
+        "hair_style": "深蓝色长发，向后梳",
+        "eye_color": "#000000",
+        "face_shape": "冷峻棱角",
+        "skin_tone": "#D2691E",
+        "clothing": [
+          "凤凰座青铜圣衣（深蓝色#191970 + 红色）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "凤翼天翔"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "深蓝色头发",
+          "圣衣有凤凰羽翼造型"
+        ]
+      }
+    },
+    {
+      "id": "hxh_001",
+      "name": "小杰·富力士 (Gon)",
+      "ip": "全职猎人",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色刺猬头（向上竖起）",
+        "eye_color": "#000000",
+        "face_shape": "圆脸，年轻",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "绿色无袖上衣 (#008000)",
+          "蓝色短裤 (#0000FF)"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "钓竿"
+        ],
+        "build": "健壮（少年）",
+        "unique_features": [
+          "黑色向上竖起的刺猬头"
+        ]
+      }
+    },
+    {
+      "id": "hxh_002",
+      "name": "奇犽·揍敌客 (Killua)",
+      "ip": "全职猎人",
+      "visual_features": {
+        "hair_color": "#C0C0C0",
+        "hair_style": "银白色刺猬头",
+        "eye_color": "#00BFFF",
+        "face_shape": "精致瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "蓝色 T 恤 (#00BFFF)",
+          "紫色短裤 (#800080)"
+        ],
+        "accessories": [
+          "滑板"
+        ],
+        "signature_items": [
+          "溜溜球（武器）"
+        ],
+        "build": "瘦削（少年）",
+        "unique_features": [
+          "银白色头发"
+        ]
+      }
+    },
+    {
+      "id": "hxh_003",
+      "name": "酷拉皮卡 (Kurapika)",
+      "ip": "全职猎人",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色中长发，有刘海",
+        "eye_color": "#FF0000",
+        "face_shape": "精致瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "民族服装（白色#FFFFFF + 蓝色）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "锁链（五条）"
+        ],
+        "build": "瘦削",
+        "unique_features": [
+          "金色头发",
+          "愤怒时眼睛变绯红色"
+        ]
+      }
+    },
+    {
+      "id": "hxh_004",
+      "name": "雷欧力 (Leorio)",
+      "ip": "全职猎人",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发",
+        "eye_color": "#000000",
+        "face_shape": "方脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "蓝色西装 (#0000CD)",
+          "橙色衬衫 (#FFA500)"
+        ],
+        "accessories": [
+          "黑色墨镜"
+        ],
+        "signature_items": [],
+        "build": "高大健壮",
+        "unique_features": [
+          "身材高大",
+          "常戴墨镜"
+        ]
+      }
+    },
+    {
+      "id": "hxh_005",
+      "name": "库洛洛·鲁西鲁 (Chrollo)",
+      "ip": "全职猎人",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色头发，向后梳，有刘海",
+        "eye_color": "#000000",
+        "face_shape": "精致",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "黑色衣服（十字图案）"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "盗贼的极意（书）"
+        ],
+        "build": "瘦削",
+        "unique_features": [
+          "额头十字刺青"
+        ]
+      }
+    },
+    {
+      "id": "db_001",
+      "name": "孙悟空 (Goku)",
+      "ip": "龙珠 (Dragon Ball)",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色刺猬头（超级赛亚人时金色#FFD700）",
+        "eye_color": "#000000",
+        "face_shape": "方正",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "橙色武道服 (#FFA500)",
+          "蓝色腰带 (#0000FF)",
+          "蓝色护腕和靴子"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "如意棒（早期）"
+        ],
+        "build": "肌肉发达",
+        "unique_features": [
+          "胸口「悟」字",
+          "超级赛亚人金发"
+        ]
+      }
+    },
+    {
+      "id": "db_002",
+      "name": "贝吉塔 (Vegeta)",
+      "ip": "龙珠 (Dragon Ball)",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色头发，M 形发际线",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "深蓝色战斗服 (#191970)",
+          "白色护甲 (#FFFFFF)",
+          "黄色肩带"
+        ],
+        "accessories": [
+          "白色手套"
+        ],
+        "signature_items": [],
+        "build": "肌肉发达",
+        "unique_features": [
+          "M 形发际线（额头尖角）",
+          "赛亚人战斗服"
+        ]
+      }
+    },
+    {
+      "id": "db_003",
+      "name": "比克 (Piccolo)",
+      "ip": "龙珠 (Dragon Ball)",
+      "visual_features": {
+        "hair_color": "#008000",
+        "hair_style": "绿色光头，头顶两根触角",
+        "eye_color": "#FF0000",
+        "face_shape": "尖耳，那美克星人特征",
+        "skin_tone": "#008000",
+        "facial_hair": "无",
+        "clothing": [
+          "紫色长袍 (#800080)",
+          "白色披风 (#FFFFFF)",
+          "橙色腰带"
+        ],
+        "accessories": [
+          "红色头巾（早期）"
+        ],
+        "signature_items": [],
+        "build": "高大健壮",
+        "unique_features": [
+          "绿色皮肤",
+          "尖耳朵",
+          "触角"
+        ]
+      }
+    },
+    {
+      "id": "db_004",
+      "name": "弗利萨 (Frieza)",
+      "ip": "龙珠 (Dragon Ball)",
+      "visual_features": {
+        "hair_color": "无",
+        "hair_style": "无（光头，有角）",
+        "eye_color": "#FF0000",
+        "face_shape": "外星特征",
+        "skin_tone": "#FFFFFF",
+        "clothing": [
+          "白色战斗装甲（紫色装饰#800080）"
+        ],
+        "accessories": [
+          "探测器（早期）"
+        ],
+        "signature_items": [],
+        "build": "中等",
+        "unique_features": [
+          "白色皮肤",
+          "紫色斑纹",
+          "头顶有角",
+          "尾巴"
+        ]
+      }
+    },
+    {
+      "id": "kn_001",
+      "name": "灶门炭治郎 (Tanjiro)",
+      "ip": "鬼灭之刃",
+      "visual_features": {
+        "hair_color": "#8B0000",
+        "hair_style": "深红色短发，前额疤痕",
+        "eye_color": "#8B0000",
+        "face_shape": "温和圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "鬼杀队队服（黑色#000000）",
+          "绿黑格纹羽织"
+        ],
+        "accessories": [
+          "日轮耳饰（花札图案#FF0000）"
+        ],
+        "signature_items": [
+          "日轮刀（黑色刀身）"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "额头左侧烧伤疤痕",
+          "花札耳饰"
+        ]
+      }
+    },
+    {
+      "id": "kn_002",
+      "name": "灶门祢豆子 (Nezuko)",
+      "ip": "鬼灭之刃",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，发尾橙色渐变",
+        "eye_color": "#FF69B4",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "粉色麻叶纹和服 (#FFC0CB)",
+          "黑色羽织"
+        ],
+        "accessories": [
+          "竹筒（咬在嘴里）"
+        ],
+        "signature_items": [],
+        "build": "苗条",
+        "unique_features": [
+          "嘴中咬竹筒",
+          "黑发橙尾",
+          "粉色和服"
+        ]
+      }
+    },
+    {
+      "id": "kn_003",
+      "name": "我妻善逸 (Zenitsu)",
+      "ip": "鬼灭之刃",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "黄色碗盖头（齐刘海）",
+        "eye_color": "#FFD700",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "鬼杀队队服（黑色#000000）",
+          "黄白三角纹羽织"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "日轮刀（金色刀身）"
+        ],
+        "build": "瘦削",
+        "unique_features": [
+          "黄色碗盖头",
+          "黄白三角纹羽织"
+        ]
+      }
+    },
+    {
+      "id": "kn_004",
+      "name": "富冈义勇 (Giyu)",
+      "ip": "鬼灭之刃",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色中长发",
+        "eye_color": "#0000FF",
+        "face_shape": "冷峻棱角",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "鬼杀队队服（黑色#000000）",
+          "红黄几何纹羽织"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "日轮刀（蓝色刀身）"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "两侧不对称羽织图案",
+          "冷峻表情"
+        ]
+      }
+    },
+    {
+      "id": "sd_001",
+      "name": "樱木花道 (Sakuragi)",
+      "ip": "灌篮高手 (Slam Dunk)",
+      "visual_features": {
+        "hair_color": "#FF0000",
+        "hair_style": "红色寸头（后期）",
+        "eye_color": "#000000",
+        "face_shape": "方正",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "湘北红色球衣 (#DC143C)，10 号"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "篮球"
+        ],
+        "build": "高大健壮",
+        "unique_features": [
+          "红色头发（初期长发，后期寸头）"
+        ]
+      }
+    },
+    {
+      "id": "sd_002",
+      "name": "流川枫 (Rukawa)",
+      "ip": "灌篮高手 (Slam Dunk)",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色中长发，刘海遮额",
+        "eye_color": "#000000",
+        "face_shape": "精致瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "湘北红色球衣 (#DC143C)，11 号"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "篮球"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "冷峻表情",
+          "黑色长发遮额"
+        ]
+      }
+    },
+    {
+      "id": "sd_003",
+      "name": "赤木刚宪 (Akagi)",
+      "ip": "灌篮高手 (Slam Dunk)",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，平头",
+        "eye_color": "#000000",
+        "face_shape": "大方脸",
+        "skin_tone": "#D2691E",
+        "clothing": [
+          "湘北红色球衣 (#DC143C)，4 号"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "篮球"
+        ],
+        "build": "非常高大健壮",
+        "unique_features": [
+          "体型巨大",
+          "浓密眉毛"
+        ]
+      }
+    },
+    {
+      "id": "sd_004",
+      "name": "三井寿 (Mitsui)",
+      "ip": "灌篮高手 (Slam Dunk)",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色短发，两侧剃短",
+        "eye_color": "#000000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "湘北红色球衣 (#DC143C)，14 号"
+        ],
+        "accessories": [
+          "护膝（左膝）"
+        ],
+        "signature_items": [
+          "篮球"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "左膝有护具",
+          "三分球射手"
+        ]
+      }
+    },
+    {
+      "id": "mha_001",
+      "name": "绿谷出久 (Deku)",
+      "ip": "我的英雄学院",
+      "visual_features": {
+        "hair_color": "#006400",
+        "hair_style": "深绿色卷发，蓬松",
+        "eye_color": "#006400",
+        "face_shape": "圆脸，有雀斑",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "雄英高中制服（灰色#808080）",
+          "绿色战斗服 (#006400)"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "瘦削",
+        "unique_features": [
+          "绿色卷发",
+          "脸颊雀斑"
+        ]
+      }
+    },
+    {
+      "id": "mha_002",
+      "name": "爆豪胜己 (Bakugo)",
+      "ip": "我的英雄学院",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色爆炸头，竖起",
+        "eye_color": "#FF0000",
+        "face_shape": "棱角分明",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "雄英高中制服（灰色#808080）",
+          "橙色战斗服 (#FFA500)"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "健壮",
+        "unique_features": [
+          "金色爆炸头",
+          "红色眼睛",
+          "表情凶狠"
+        ]
+      }
+    },
+    {
+      "id": "mha_003",
+      "name": "欧尔麦特 (All Might)",
+      "ip": "我的英雄学院",
+      "visual_features": {
+        "hair_color": "#FFD700",
+        "hair_style": "金色 V 形竖发",
+        "eye_color": "#0000FF",
+        "face_shape": "方正",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "蓝色紧身衣 (#0000FF)",
+          "红色手套 (#DC143C)",
+          "白色披风 (#FFFFFF)"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "极度肌肉发达，高大",
+        "unique_features": [
+          "V 形金色竖发",
+          "巨大肌肉体型",
+          "露齿大笑"
+        ]
+      }
+    },
+    {
+      "id": "mha_004",
+      "name": "轰焦冻 (Todoroki)",
+      "ip": "我的英雄学院",
+      "visual_features": {
+        "hair_color": "#FF0000",
+        "hair_style": "左白右红分色头发",
+        "eye_color": "#0000FF",
+        "face_shape": "精致",
+        "skin_tone": "#FFE4C4",
+        "facial_hair": "左侧脸部烧伤疤痕",
+        "clothing": [
+          "雄英高中制服（灰色#808080）",
+          "白色战斗服 (#FFFFFF)"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "健壮",
+        "unique_features": [
+          "半白半红分色头发",
+          "左脸烧伤疤痕"
+        ]
+      }
+    },
+    {
+      "id": "inu_001",
+      "name": "犬夜叉 (Inuyasha)",
+      "ip": "犬夜叉",
+      "visual_features": {
+        "hair_color": "#C0C0C0",
+        "hair_style": "银色长发，散乱",
+        "eye_color": "#FFD700",
+        "face_shape": "少年特征",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "红色火鼠裘 (#DC143C)",
+          "白色裤子 (#FFFFFF)"
+        ],
+        "accessories": [
+          "狗耳朵（银白色#C0C0C0）"
+        ],
+        "signature_items": [
+          "铁碎牙（大刀）"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "银色狗耳朵",
+          "红色火鼠裘",
+          "半妖"
+        ]
+      }
+    },
+    {
+      "id": "inu_002",
+      "name": "日暮戈薇 (Kagome)",
+      "ip": "犬夜叉",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长直发",
+        "eye_color": "#000000",
+        "face_shape": "瓜子脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "绿色水手校服 (#006400)",
+          "红色短裙 (#DC143C)"
+        ],
+        "accessories": [],
+        "signature_items": [
+          "弓箭",
+          "四魂之玉"
+        ],
+        "build": "苗条",
+        "unique_features": [
+          "黑色长发",
+          "水手服"
+        ]
+      }
+    },
+    {
+      "id": "inu_003",
+      "name": "杀生丸 (Sesshomaru)",
+      "ip": "犬夜叉",
+      "visual_features": {
+        "hair_color": "#C0C0C0",
+        "hair_style": "银色长发，两侧毛发垂下",
+        "eye_color": "#FFD700",
+        "face_shape": "精致冷峻",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "白色和服 (#FFFFFF)",
+          "紫色腰带 (#800080)"
+        ],
+        "accessories": [
+          "脸颊两侧月牙纹（紫色#800080）"
+        ],
+        "signature_items": [
+          "天生牙（刀）"
+        ],
+        "build": "高大健壮",
+        "unique_features": [
+          "银色长发",
+          "脸颊月牙纹",
+          "白色和服",
+          "全妖"
+        ]
+      }
+    },
+    {
+      "id": "inu_004",
+      "name": "弥勒 (Miroku)",
+      "ip": "犬夜叉",
+      "visual_features": {
+        "hair_color": "#000000",
+        "hair_style": "黑色长发，马尾",
+        "eye_color": "#8B4513",
+        "face_shape": "清秀",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "紫色法师袍 (#800080)",
+          "白色内衬"
+        ],
+        "accessories": [
+          "念珠"
+        ],
+        "signature_items": [
+          "法杖（锡杖）"
+        ],
+        "build": "健壮",
+        "unique_features": [
+          "右手风穴（黑色漩涡）",
+          "法师装束"
+        ]
+      }
+    },
+    {
+      "id": "jjk_001",
+      "name": "虎杖悠仁 (Itadori)",
+      "ip": "咒术回战",
+      "visual_features": {
+        "hair_color": "#FFB6C1",
+        "hair_style": "粉色短发，向上竖起",
+        "eye_color": "#8B4513",
+        "face_shape": "圆脸",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "咒术高专制服（深蓝色#191970）"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "健壮（运动型）",
+        "unique_features": [
+          "粉色头发"
+        ]
+      }
+    },
+    {
+      "id": "jjk_002",
+      "name": "伏黑惠 (Fushiguro)",
+      "ip": "咒术回战",
+      "visual_features": {
+        "hair_color": "#191970",
+        "hair_style": "深蓝色刺猬头",
+        "eye_color": "#191970",
+        "face_shape": "冷峻",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "咒术高专制服（深蓝色#191970）"
+        ],
+        "accessories": [],
+        "signature_items": [],
+        "build": "健壮",
+        "unique_features": [
+          "深蓝色头发",
+          "冷峻表情"
+        ]
+      }
+    },
+    {
+      "id": "jjk_003",
+      "name": "五条悟 (Gojo)",
+      "ip": "咒术回战",
+      "visual_features": {
+        "hair_color": "#FFFFFF",
+        "hair_style": "白色竖发，向上竖起",
+        "eye_color": "#00BFFF",
+        "face_shape": "精致",
+        "skin_tone": "#FFE4C4",
+        "clothing": [
+          "咒术高专制服（深蓝色#191970）",
+          "黑色高领"
+        ],
+        "accessories": [
+          "黑色眼罩"
+        ],
+        "signature_items": [],
+        "build": "高大健壮",
+        "unique_features": [
+          "白色竖发",
+          "黑色眼罩",
+          "摘下眼罩露苍蓝六眼"
+        ]
       }
     }
   ]
