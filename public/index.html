@@ -165,6 +165,29 @@
         </div>
     </nav>
 
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeAdminLogin()"></div>
+        <div class="bg-white w-full max-w-sm rounded shadow-xl relative z-10 overflow-hidden border border-gray-100 p-8">
+            <h2 class="serif text-2xl font-bold mb-6">Admin Login</h2>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Username</label>
+                    <input type="text" id="adminUsername" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="admin" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Password</label>
+                    <input type="password" id="adminPassword" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="Password" required>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 bg-black text-white py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-gray-800">Login</button>
+                    <button type="button" onclick="closeAdminLogin()" class="flex-1 border border-black py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:text-white">Cancel</button>
+                </div>
+            </form>
+            <p id="adminLoginError" class="mt-4 text-[10px] text-red-500 hidden"></p>
+        </div>
+    </div>
+
     <main class="max-w-[1500px] mx-auto px-6 py-12">
         <div id="app-content"></div>
     </main>
@@ -241,6 +264,8 @@
         let currentSearch = '';
         let currentSort = 'date-desc';
         let isAdmin = false;
+        let selectionMode = false;
+        let selectedIds = new Set();
 
         const contentArea = document.getElementById('app-content');
         const searchInput = document.getElementById('searchInput');
@@ -495,9 +520,16 @@
                     '<div class="h-1 w-10 bg-black"></div>' +
                     '</div>';
             } else {
-                titleHtml = '<div class="mb-12 flex flex-col gap-2">' +
-                    '<h2 class="serif text-4xl font-bold tracking-tighter">Recent Collections</h2>' +
-                    '<div class="h-1 w-10 bg-black"></div>' +
+                titleHtml = '<div class="mb-12 flex justify-between items-end">' +
+                    '<div><h2 class="serif text-4xl font-bold tracking-tighter">Recent Collections</h2>' +
+                    '<div class="h-1 w-10 bg-black mt-1"></div></div>' +
+                    '<div class="flex items-center gap-2">' +
+                    '<button onclick="toggleSelectionMode()" class="text-[10px] font-bold uppercase tracking-widest border border-black px-3 py-1.5 hover:bg-black hover:text-white transition-all">Select</button>' +
+                    '<button onclick="selectAllImages()" class="text-[10px] font-bold uppercase tracking-widest border border-black px-3 py-1.5 hover:bg-black hover:text-white transition-all">Select All</button>' +
+                    '<button onclick="downloadSelected()" class="text-[10px] font-bold uppercase tracking-widest border border-black px-3 py-1.5 hover:bg-black hover:text-white transition-all">Download</button>' +
+                    '<button onclick="deleteSelected()" class="text-[10px] font-bold uppercase tracking-widest border border-red-500 text-red-500 px-3 py-1.5 hover:bg-red-500 hover:text-white transition-all">Delete</button>' +
+                    '<span id="selectionCount" class="text-[10px] font-bold text-gray-400 ml-2 hidden"></span>' +
+                    '</div>' +
                     '</div>';
             }
 
@@ -509,10 +541,17 @@
 
             let html = titleHtml + '<div class="masonry-container">';
             data.forEach(item => {
-                const deleteBtn = window.isAdmin ? '<button onclick="event.stopPropagation(); confirmDelete(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5" title="Delete">' +
+                const checkbox = selectionMode ? '<div class="absolute top-3 left-3 z-20">' +
+                    '<input type="checkbox" ' + (selectedIds.has(item.id) ? 'checked ' : '') +
+                    'onclick="event.stopPropagation(); toggleSelect(' + item.id + ')" ' +
+                    'class="w-5 h-5 rounded border-2 border-white cursor-pointer">' +
+                    '</div>' : '';
+                const deleteBtn = (!selectionMode && window.isAdmin) ? '<button onclick="event.stopPropagation(); confirmDelete(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5" title="Delete">' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>' +
                     '</button>' : '';
                 html += '<div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(' + item.id + ')">' +
+                    checkbox +
+                    deleteBtn +
                     '<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">' +
                     '<span class="bg-black text-white text-[9px] px-2 py-1 font-bold uppercase tracking-tighter">' + escapeHtml(item.char) + ' · ' + escapeHtml(item.work) + '</span>' +
                     '</div>' +
@@ -660,6 +699,8 @@
                 if (!modal.classList.contains('hidden')) closeModal();
                 const editModal = document.getElementById('editModal');
                 if (!editModal.classList.contains('hidden')) closeEditModal();
+                const adminModal = document.getElementById('adminLoginModal');
+                if (!adminModal.classList.contains('hidden')) closeAdminLogin();
             }
         });
 
@@ -852,6 +893,113 @@
             }
         }
 
+        // 选择模式
+        window.toggleSelectionMode = function() {
+            selectionMode = !selectionMode;
+            if (!selectionMode) {
+                selectedIds.clear();
+            }
+            renderGalleryView();
+        };
+
+        window.toggleSelect = function(id) {
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+            } else {
+                selectedIds.add(id);
+            }
+            updateSelectionCount();
+        };
+
+        window.selectAllImages = function() {
+            const data = getFilteredData();
+            if (selectedIds.size === data.length) {
+                selectedIds.clear();
+            } else {
+                data.forEach(item => selectedIds.add(item.id));
+            }
+            updateSelectionCount();
+            renderGalleryView();
+        };
+
+        function updateSelectionCount() {
+            const countEl = document.getElementById('selectionCount');
+            if (countEl) {
+                if (selectedIds.size > 0) {
+                    countEl.textContent = selectedIds.size + ' selected';
+                    countEl.classList.remove('hidden');
+                } else {
+                    countEl.classList.add('hidden');
+                }
+            }
+        }
+
+        // 批量下载
+        window.downloadSelected = async function() {
+            if (selectedIds.size === 0) {
+                alert('No images selected');
+                return;
+            }
+
+            const selected = appData.filter(item => selectedIds.has(item.id));
+            for (const item of selected) {
+                const link = document.createElement('a');
+                link.href = item.preview || item.thumb;
+                link.download = item.id + '.jpg';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                await new Promise(r => setTimeout(r, 300));
+            }
+        };
+
+        // 批量删除
+        window.deleteSelected = async function() {
+            if (selectedIds.size === 0) {
+                alert('No images selected for deletion');
+                return;
+            }
+
+            if (!isAdmin) {
+                alert('Admin login required to delete images');
+                handleLogin();
+                return;
+            }
+
+            if (!confirm('Delete ' + selectedIds.size + ' images? This cannot be undone.')) {
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            const idsToDelete = [...selectedIds];
+            let deleted = 0;
+            let failed = 0;
+
+            for (const id of idsToDelete) {
+                try {
+                    const response = await fetch('/api/images/' + id, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+
+                    if (response.ok) {
+                        deleted++;
+                        const index = appData.findIndex(img => img.id === id);
+                        if (index !== -1) appData.splice(index, 1);
+                    } else {
+                        failed++;
+                    }
+                } catch (e) {
+                    failed++;
+                }
+            }
+
+            selectedIds.clear();
+            selectionMode = false;
+            renderGalleryView();
+            alert('Deleted ' + deleted + (failed > 0 ? ', failed ' + failed : '') + ' images');
+        };
+
         // 登出
         function handleLogout() {
             localStorage.removeItem('token');
@@ -863,7 +1011,49 @@
 
         // 登录按钮
         function handleLogin() {
-            window.location.href = '/login.html';
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminLoginError').classList.add('hidden');
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+
+                if (!data.user.isAdmin) {
+                    throw new Error('Admin access required');
+                }
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                closeAdminLogin();
+                updateAuthState();
+                renderGalleryView();
+            } catch (error) {
+                const errEl = document.getElementById('adminLoginError');
+                errEl.textContent = error.message;
+                errEl.classList.remove('hidden');
+            }
         }
 
         function lucideCreateIcons() {
