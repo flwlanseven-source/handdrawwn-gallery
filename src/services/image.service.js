@@ -263,7 +263,8 @@ export class ImageService {
     };
   }
 
-  static async updateImage(imageId, updates) {
+  static async updateImage(imageId, updates, options = {}) {
+    const { previousValues } = options;
     const db = getDatabase();
     const allowedFields = ['title', 'description', 'album', 'work', 'character', 'city'];
     const fields = [];
@@ -283,6 +284,12 @@ export class ImageService {
 
     const stmt = db.prepare(`UPDATE images SET ${fields.join(', ')} WHERE id = ?`);
     stmt.run(...values);
+
+    // 记录 work/character 字段的人工校正
+    if (previousValues) {
+      const { CorrectionService } = await import('./correction.service.js');
+      await CorrectionService.recordCorrections(imageId, updates, previousValues);
+    }
   }
 
   static async pinImage(imageId, isPinned) {

@@ -33,7 +33,9 @@ export class AIService {
   /**
    * 构建 AI 识别的 Prompt
    */
-  static buildPrompt() {
+  static buildPrompt(options = {}) {
+    const { corrections } = options;
+
     let prompt = `你是一个动漫手绘专家，请分析这张手绘作品图片，识别并返回以下 JSON 格式的结果：
 
 {
@@ -53,6 +55,21 @@ export class AIService {
 
 只返回纯 JSON，不要任何其他文字。`;
 
+    // 注入人工校正参考（在知识库之前）
+    if (corrections && corrections.length > 0) {
+      prompt += '\n\n=== 历史人工校正参考 ===\n';
+      prompt += '以下是对类似图片的人工校正记录，请参考这些修正来做出更准确的判断：\n\n';
+      corrections.forEach((c, i) => {
+        prompt += `校正 ${i + 1}（视觉相似度 ${(c.similarity * 100).toFixed(0)}%）：\n`;
+        if (c.field_name === 'work') {
+          prompt += `  - 作品识别: AI识别为 "${c.ai_value}" -> 人工纠正为 "${c.corrected_value}"\n`;
+        } else if (c.field_name === 'character') {
+          prompt += `  - 角色识别: AI识别为 "${c.ai_value}" -> 人工纠正为 "${c.corrected_value}"\n`;
+        }
+      });
+      prompt += '\n请注意以上校正，避免犯类似的错误。\n';
+    }
+
     // 追加角色知识库（如果已加载）
     const knowledgeSuffix = CharacterKnowledgeService.getPromptSuffix();
     if (knowledgeSuffix) {
@@ -71,7 +88,7 @@ export class AIService {
   /**
    * 调用 AI API 进行图片识别
    */
-  static async identifyImage(imagePath) {
+  static async identifyImage(imagePath, options = {}) {
     const apiKey = process.env.AI_API_KEY;
     const apiEndpoint = process.env.AI_API_ENDPOINT || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
     const model = process.env.AI_MODEL || 'qwen-vl-max-latest';
@@ -96,7 +113,7 @@ export class AIService {
             {
               role: 'user',
               content: [
-                { type: 'text', text: this.buildPrompt() },
+                { type: 'text', text: this.buildPrompt(options) },
                 { type: 'image_url', image_url: { url: base64Image } }
               ]
             }
@@ -144,8 +161,19 @@ export class AIService {
       // 更新状态为处理中
       db.prepare('UPDATE images SET ai_status = ? WHERE id = ?').run('processing', imageId);
 
-      // 调用 AI 识别（使用 Base64 图片）
-      const result = await this.identifyImage(imagePath);
+      // 查找视觉相似的历史校正
+      const { CorrectionService } = await import('./correction.service.js');
+      const relevantCorrections = await CorrectionService.findRelevantCorrections(imagePath, {
+        topK: 5,
+        minSimilarity: 0.3
+      });
+
+      if (relevantCorrections.length > 0) {
+        console.log(`[Correction] Injecting ${relevantCorrections.length} relevant corrections for image ${imageId}`);
+      }
+
+      // 调用 AI 识别（使用 Base64 图片 + 校正上下文）
+      const result = await this.identifyImage(imagePath, { corrections: relevantCorrections });
 
       // 提取数据
       const { work, characters, theme, album_suggestion } = result;

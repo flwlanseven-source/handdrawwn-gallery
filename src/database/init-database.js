@@ -59,6 +59,22 @@ export function initDatabase() {
     )
   `);
 
+  // AI 人工校正表（强化学习反馈）
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS corrections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      image_id INTEGER NOT NULL REFERENCES images(id),
+      field_name TEXT NOT NULL CHECK(field_name IN ('work', 'character')),
+      ai_value TEXT,
+      corrected_value TEXT,
+      color_histogram TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_corrections_image_id ON corrections(image_id);
+  `);
+
   // 创建索引
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_images_user_id ON images(user_id);

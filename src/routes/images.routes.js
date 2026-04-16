@@ -122,7 +122,8 @@ router.put('/:id', authMiddleware, async (req, res) => {
       return res.status(404).json({ error: 'Image not found' });
     }
 
-    await ImageService.updateImage(parseInt(req.params.id), req.body);
+    const imageId = parseInt(req.params.id);
+    await ImageService.updateImage(imageId, req.body, { previousValues: image });
     res.json({ message: 'Image updated' });
   } catch (error) {
     res.status(500).json({ error: 'Failed to update image' });
