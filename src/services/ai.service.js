@@ -1,6 +1,7 @@
 import { getDatabase } from '../database/connection.js';
 import fs from 'fs/promises';
 import { CharacterKnowledgeService } from './character-knowledge.service.js';
+import { KeywordsService } from './keywords.service.js';
 
 export class AIService {
   /**
@@ -176,7 +177,12 @@ export class AIService {
       const result = await this.identifyImage(imagePath, { corrections: relevantCorrections });
 
       // 提取数据
-      const { work, characters, theme, album_suggestion } = result;
+      let { work, characters, theme, album_suggestion } = result;
+
+      // 与英文标签库匹配，优先使用标签库标准名
+      const matched = KeywordsService.matchToLibrary(work, characters);
+      work = matched.work;
+      characters = matched.characters;
 
       // 更新图片记录
       db.prepare(`

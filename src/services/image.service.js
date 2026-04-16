@@ -5,6 +5,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import exif from 'exif-reader';
+import { KeywordsService } from './keywords.service.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const UPLOADS_DIR = join(__dirname, '../../uploads');
@@ -289,6 +290,16 @@ export class ImageService {
     if (previousValues) {
       const { CorrectionService } = await import('./correction.service.js');
       await CorrectionService.recordCorrections(imageId, updates, previousValues);
+    }
+
+    // 将新标签自动补充到标签库
+    if (updates.work && updates.work.trim()) {
+      KeywordsService.addKeyword('work', updates.work);
+    }
+    if (updates.character && updates.character.trim()) {
+      for (const ch of updates.character.split(',').filter(Boolean)) {
+        KeywordsService.addKeyword('character', ch.trim());
+      }
     }
   }
 

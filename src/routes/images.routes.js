@@ -26,6 +26,102 @@ const upload = multer({
   }
 });
 
+// 获取自动补全关键词
+router.get('/keywords', async (req, res) => {
+  try {
+    const { KeywordsService } = await import('../services/keywords.service.js');
+    const keywords = KeywordsService.getKeywords();
+
+    // 也加入人工校正中的值
+    try {
+      const db = getDatabase();
+      const corrections = db.prepare("SELECT field_name, corrected_value FROM corrections WHERE corrected_value IS NOT NULL").all();
+      for (const c of corrections) {
+        if (c.field_name === 'work' && !keywords.works.includes(c.corrected_value)) {
+          keywords.works.push(c.corrected_value);
+        } else if (c.field_name === 'character' && !keywords.characters.includes(c.corrected_value)) {
+          keywords.characters.push(c.corrected_value);
+        }
+      }
+      keywords.works.sort();
+      keywords.characters.sort();
+    } catch (e) { /* ignore */ }
+
+    res.json(keywords);
+  } catch (error) {
+    res.json({ works: [], characters: [] });
+  }
+});
+
+// === 标签管理（仅 Admin）===
+
+// 获取标签库
+router.get('/admin/tags', authMiddleware, async (req, res) => {
+  try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+    const { KeywordsService } = await import('../services/keywords.service.js');
+    res.json(KeywordsService.getKeywords());
+  } catch (error) {
+    res.json({ works: [], characters: [] });
+  }
+});
+
+// 新增标签
+router.post('/admin/tags', authMiddleware, async (req, res) => {
+  try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+    const { type, value } = req.body;
+    if (!type || !value || !['work', 'character'].includes(type)) {
+      return res.status(400).json({ error: 'type must be "work" or "character", value is required' });
+    }
+    const { KeywordsService } = await import('../services/keywords.service.js');
+    KeywordsService.addKeyword(type, value);
+    res.json({ message: 'Tag added', keywords: KeywordsService.getKeywords() });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to add tag' });
+  }
+});
+
+// 删除标签
+router.delete('/admin/tags', authMiddleware, async (req, res) => {
+  try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+    const { type, value } = req.body;
+    if (!type || !value || !['work', 'character'].includes(type)) {
+      return res.status(400).json({ error: 'type must be "work" or "character", value is required' });
+    }
+    const { KeywordsService } = await import('../services/keywords.service.js');
+    KeywordsService.removeKeyword(type, value);
+    res.json({ message: 'Tag removed', keywords: KeywordsService.getKeywords() });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to remove tag' });
+  }
+});
+
+// 修改标签（重命名）
+router.put('/admin/tags', authMiddleware, async (req, res) => {
+  try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+    const { type, oldValue, newValue } = req.body;
+    if (!type || !oldValue || !newValue || !['work', 'character'].includes(type)) {
+      return res.status(400).json({ error: 'type, oldValue, newValue are required; type must be "work" or "character"' });
+    }
+    const { KeywordsService } = await import('../services/keywords.service.js');
+    KeywordsService.renameKeyword(type, oldValue, newValue);
+    res.json({ message: 'Tag renamed', keywords: KeywordsService.getKeywords() });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to rename tag' });
+  }
+});
+
 // 获取图片列表
 router.get('/', async (req, res) => {
   try {

@@ -235,13 +235,15 @@
                         <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Description</label>
                         <textarea id="editDescription" rows="3" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black resize-none" placeholder="Enter description"></textarea>
                     </div>
-                    <div>
+                    <div class="relative">
                         <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Work</label>
                         <input type="text" id="editWork" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="e.g., One Piece">
+                        <div id="workSuggestions" class="fixed bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded shadow-lg max-h-40 overflow-y-auto z-[100] hidden"></div>
                     </div>
-                    <div>
+                    <div class="relative">
                         <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">Character</label>
                         <input type="text" id="editCharacter" class="w-full border border-gray-200 px-4 py-2 text-sm focus:outline-none focus:border-black" placeholder="e.g., Luffy">
+                        <div id="characterSuggestions" class="fixed bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded shadow-lg max-h-40 overflow-y-auto z-[100] hidden"></div>
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold uppercase tracking-widest mb-2">City</label>
@@ -717,12 +719,167 @@
             document.getElementById('editCharacter').value = currentEditImage.char || '';
             document.getElementById('editCity').value = currentEditImage.city || '';
 
+            loadAutocompleteKeywords();
+            setupAutocomplete('editWork', 'workSuggestions', 'works');
+            setupAutocomplete('editCharacter', 'characterSuggestions', 'characters');
+
             document.getElementById('editModal').classList.remove('hidden');
         };
 
         window.closeEditModal = function() {
             document.getElementById('editModal').classList.add('hidden');
+            document.getElementById('workSuggestions').classList.add('hidden');
+            document.getElementById('characterSuggestions').classList.add('hidden');
         };
+
+        // 自动补全
+        let autocompleteKeywords = null;
+
+        async function loadAutocompleteKeywords() {
+            if (autocompleteKeywords) return;
+            try {
+                const res = await fetch('/api/images/keywords');
+                autocompleteKeywords = await res.json();
+            } catch (e) {
+                autocompleteKeywords = { works: [], characters: [] };
+            }
+        }
+
+        function fuzzyMatch(input, keyword) {
+            const tokens = input.toLowerCase().split(/[\s\-]+/).filter(Boolean);
+            if (tokens.length === 0) return true;
+            const keywordLower = keyword.toLowerCase();
+            // 每个 input token 必须作为子串出现在 keyword 中
+            for (const token of tokens) {
+                if (keywordLower.indexOf(token) === -1) return false;
+            }
+            return true;
+        }
+
+        function scoreMatch(input, keyword) {
+            const inputLower = input.toLowerCase();
+            const keywordLower = keyword.toLowerCase();
+            const idx = keywordLower.indexOf(inputLower);
+            if (idx === 0) return 0;       // 前缀匹配 = 最优
+            if (idx > 0) return idx;        // 子串匹配 = 位置越靠前越好
+            // 多 token 情况：分别查找每个 token 的位置
+            const tokens = inputLower.split(/[\s\-]+/).filter(Boolean);
+            let maxPos = 0;
+            for (const token of tokens) {
+                const pos = keywordLower.indexOf(token);
+                if (pos === -1) return 9999;
+                if (pos > maxPos) maxPos = pos;
+            }
+            return maxPos;
+        }
+
+        function highlightMatch(input, keyword) {
+            const idx = keyword.toLowerCase().indexOf(input.toLowerCase());
+            if (idx === 0) {
+                return `<strong>${escapeHtml(keyword.slice(0, input.length))}</strong>${escapeHtml(keyword.slice(input.length))}`;
+            }
+            return escapeHtml(keyword);
+        }
+
+        function setupAutocomplete(inputId, suggestionsId, keywordsKey) {
+            const input = document.getElementById(inputId);
+            const dropdown = document.getElementById(suggestionsId);
+            if (!input || !dropdown) return;
+
+            let selectedIndex = -1;
+            let debounceTimer = null;
+
+            // 移除旧的事件监听器（通过克隆节点）
+            const newInput = input.cloneNode(true);
+            input.parentNode.replaceChild(newInput, input);
+
+            newInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const val = this.value.trim();
+                    if (!val || !autocompleteKeywords) {
+                        dropdown.classList.add('hidden');
+                        return;
+                    }
+
+                    const keywords = keywordsKey === 'works' ? autocompleteKeywords.works : autocompleteKeywords.characters;
+                    const matches = keywords
+                        .filter(k => fuzzyMatch(val, k))
+                        .sort((a, b) => scoreMatch(val, a) - scoreMatch(val, b))
+                        .slice(0, 8);
+
+                    if (matches.length === 0) {
+                        dropdown.classList.add('hidden');
+                        return;
+                    }
+
+                    selectedIndex = -1;
+                    dropdown.innerHTML = matches.map((m, i) =>
+                        `<div class="px-4 py-2 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 ${i === 0 ? 'bg-gray-50 dark:bg-gray-800' : ''}" data-value="${escapeHtml(m)}">${highlightMatch(val, m)}</div>`
+                    ).join('');
+
+                    // 定位下拉框
+                    const rect = newInput.getBoundingClientRect();
+                    dropdown.style.position = 'fixed';
+                    dropdown.style.left = rect.left + 'px';
+                    dropdown.style.top = (rect.bottom + 4) + 'px';
+                    dropdown.style.width = rect.width + 'px';
+                    dropdown.classList.remove('hidden');
+                }, 100);
+            });
+
+            newInput.addEventListener('keydown', function(e) {
+                const items = dropdown.querySelectorAll('[data-value]');
+                if (items.length === 0) return;
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+                    updateSelection(items);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    selectedIndex = Math.max(selectedIndex - 1, 0);
+                    updateSelection(items);
+                } else if (e.key === 'Tab') {
+                    if (selectedIndex >= 0 && items[selectedIndex]) {
+                        e.preventDefault();
+                        newInput.value = items[selectedIndex].dataset.value;
+                        dropdown.classList.add('hidden');
+                    }
+                } else if (e.key === 'Enter') {
+                    if (selectedIndex >= 0 && items[selectedIndex]) {
+                        e.preventDefault();
+                        newInput.value = items[selectedIndex].dataset.value;
+                        dropdown.classList.add('hidden');
+                    }
+                } else if (e.key === 'Escape') {
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            dropdown.addEventListener('click', function(e) {
+                const item = e.target.closest('[data-value]');
+                if (item) {
+                    newInput.value = item.dataset.value;
+                    dropdown.classList.add('hidden');
+                }
+            });
+
+            function updateSelection(items) {
+                items.forEach((item, i) => {
+                    item.classList.toggle('bg-gray-50', i === selectedIndex);
+                    item.classList.toggle('dark:bg-gray-800', i === selectedIndex);
+                });
+            }
+        }
+
+        // 点击其他地方关闭下拉
+        document.addEventListener('mousedown', function(e) {
+            if (!e.target.closest('[data-value]')) {
+                document.getElementById('workSuggestions').classList.add('hidden');
+                document.getElementById('characterSuggestions').classList.add('hidden');
+            }
+        });
 
         window.handleEditSubmit = async function(event) {
             event.preventDefault();
@@ -767,6 +924,9 @@
                         ...updates
                     };
                 }
+
+                // 刷新自动补全缓存
+                autocompleteKeywords = null;
 
                 closeEditModal();
                 closeModal();
