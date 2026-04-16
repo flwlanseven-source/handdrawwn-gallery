@@ -248,6 +248,35 @@ router.post('/:id/pin', authMiddleware, async (req, res) => {
   }
 });
 
+// 旋转图片
+router.post('/:id/rotate', authMiddleware, async (req, res) => {
+  try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+    const { direction } = req.body;
+    if (!['left', 'right'].includes(direction)) {
+      return res.status(400).json({ error: 'direction must be "left" or "right"' });
+    }
+    const imageId = parseInt(req.params.id);
+    const image = await ImageService.getImageById(imageId);
+    if (!image) {
+      return res.status(404).json({ error: 'Image not found' });
+    }
+
+    const current = image.rotation || 0;
+    const delta = direction === 'right' ? 90 : -90;
+    const newRotation = ((current + delta) % 360 + 360) % 360;
+
+    const db = getDatabase();
+    db.prepare('UPDATE images SET rotation = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(newRotation, imageId);
+
+    res.json({ rotation: newRotation });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to rotate image' });
+  }
+});
+
 // 批量上传图片
 router.post('/bulk', authMiddleware, upload.array('images', 20), async (req, res) => {
   try {

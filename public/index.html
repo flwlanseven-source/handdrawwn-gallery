@@ -199,8 +199,11 @@
     <div id="imageModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-white/95 backdrop-blur-xl" onclick="closeModal()"></div>
         <div class="bg-white w-full max-w-6xl rounded shadow-2xl flex flex-col md:flex-row relative z-10 overflow-hidden border border-gray-100">
-            <div class="flex-grow bg-[#fcfcfc] flex items-center justify-center p-6 overflow-hidden">
-                <img id="modalImg" src="" class="max-w-full max-h-[80vh] object-contain shadow-2xl" alt="">
+            <div class="flex-grow bg-[#fcfcfc] flex items-center justify-center p-6 overflow-hidden relative">
+                <img id="modalImg" src="" class="max-w-full max-h-[80vh] object-contain shadow-2xl transition-transform duration-300" alt="">
+                <button id="modalRotateBtn" onclick="rotateImage(currentEditImage ? currentEditImage.id : null)" class="hidden absolute bottom-6 left-6 bg-black/70 hover:bg-black text-white rounded-full p-2 z-10" title="Rotate 90°">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.55-13.57L21.5 6"/></svg>
+                </button>
             </div>
             <div class="w-full md:w-[380px] p-12 flex flex-col bg-white overflow-y-auto border-l border-gray-100">
                 <div id="modalDetailContent" class="flex-grow"></div>
@@ -551,9 +554,14 @@
                 const deleteBtn = (!selectionMode && window.isAdmin) ? '<button onclick="event.stopPropagation(); confirmDelete(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5" title="Delete">' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>' +
                     '</button>' : '';
+                const rot = item.rotation || 0;
+                const rotateBtn = window.isAdmin ? '<button onclick="event.stopPropagation(); rotateImage(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 hover:bg-black text-white rounded-full p-1.5" title="Rotate 90°">' +
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.55-13.57L21.5 6"/></svg>' +
+                    '</button>' : '';
                 html += '<div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(' + item.id + ')">' +
                     checkbox +
                     deleteBtn +
+                    rotateBtn +
                     '<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">' +
                     '<span class="bg-black text-white text-[9px] px-2 py-1 font-bold uppercase tracking-tighter">' + escapeHtml(item.char) + ' · ' + escapeHtml(item.work) + '</span>' +
                     '</div>' +
@@ -562,7 +570,7 @@
                     '<p class="text-[9px] text-white font-bold drop-shadow-lg">' + escapeHtml(item.city) + '</p>' +
                     '<p class="text-[8px] text-white/60 drop-shadow-lg">' + item.date + '</p>' +
                     '</div>' +
-                    '<img src="' + item.thumb + '" class="w-full h-auto block transition-transform duration-700 group-hover:scale-105" alt="' + escapeHtml(item.char) + ' from ' + escapeHtml(item.work) + '" loading="lazy" onerror="this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not available%3C/text%3E%3C/svg%3E\'">' +
+                    '<img src="' + item.thumb + '" class="w-full h-auto block transition-transform duration-300 group-hover:scale-105" style="transform: rotate(' + rot + 'deg);" alt="' + escapeHtml(item.char) + ' from ' + escapeHtml(item.work) + '" loading="lazy" onerror="this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not available%3C/text%3E%3C/svg%3E\'">' +
                     '</div>';
             });
             contentArea.innerHTML = html + '</div>';
@@ -655,8 +663,11 @@
             if (!item) return;
             currentEditImage = item; // 保存当前图片用于编辑
             const modal = document.getElementById('imageModal');
+            const rot = item.rotation || 0;
             document.getElementById('modalImg').src = item.preview || item.thumb;
             document.getElementById('modalImg').alt = item.char + ' from ' + item.work;
+            document.getElementById('modalImg').style.transform = 'rotate(' + rot + 'deg)';
+            document.getElementById('modalRotateBtn').classList.toggle('hidden', !window.isAdmin);
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
@@ -988,6 +999,50 @@
         function escapeForOnclick(str) {
             return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
         }
+
+        // 旋转图片
+        window.rotateImage = async function(id) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login to rotate images');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/images/${id}/rotate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ direction: 'right' })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to rotate');
+                }
+
+                // 更新本地数据
+                const img = appData.find(i => i.id === id);
+                if (img) {
+                    img.rotation = data.rotation;
+                    // 如果 modal 中正在查看该图片，也更新旋转
+                    if (currentEditImage && currentEditImage.id === id) {
+                        document.getElementById('modalImg').style.transform = 'rotate(' + data.rotation + 'deg)';
+                    }
+                }
+
+                // 根据当前视图重新渲染
+                if (currentView === 'gallery') renderGalleryView();
+                else if (currentView === 'timeline') renderTimelineView();
+                else if (currentView === 'works') renderWorksGrid();
+                else if (currentView === 'locations') renderLocationsList();
+                else if (currentView === 'albums') renderAlbumsGrid();
+            } catch (error) {
+                alert('Failed to rotate image: ' + error.message);
+            }
+        };
 
         // 删除图片
         window.confirmDelete = async function(id) {

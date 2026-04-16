@@ -75,6 +75,11 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_corrections_image_id ON corrections(image_id);
   `);
 
+  // Migration: add rotation column (0/90/180/270)
+  try {
+    db.exec(`ALTER TABLE images ADD COLUMN rotation INTEGER DEFAULT 0 CHECK(rotation IN (0, 90, 180, 270))`);
+  } catch (e) { /* column may already exist */ }
+
   // 创建索引
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_images_user_id ON images(user_id);
