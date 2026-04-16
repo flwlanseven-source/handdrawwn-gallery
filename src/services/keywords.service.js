@@ -14,12 +14,18 @@ export class KeywordsService {
 
     const works = new Set();
     const characters = new Set();
+    const characterWorks = {};
 
     // 从英文标签库加载（优先级最高）
     if (existsSync(tagLibraryPath)) {
       const data = JSON.parse(readFileSync(tagLibraryPath, 'utf-8'));
       for (const w of (data.works || [])) works.add(w);
       for (const c of (data.characters || [])) characters.add(c);
+
+      // character -> work 映射
+      if (data.character_works) {
+        Object.assign(characterWorks, data.character_works);
+      }
     }
 
     // 从数据库补充（标签库中没有的新值）
@@ -39,7 +45,8 @@ export class KeywordsService {
 
     this.#cache = {
       works: [...works].sort(),
-      characters: [...characters].sort()
+      characters: [...characters].sort(),
+      characterWorks
     };
     return this.#cache;
   }
@@ -168,22 +175,47 @@ export class KeywordsService {
   /**
    * 将 AI 识别结果与标签库匹配，优先使用标签库的标准名
    * 支持模糊匹配（相似度 > 0.7）
+   * 如果 AI 未识别出 work 但识别出了 character，自动从 character_works 推导 work
    */
   static matchToLibrary(aiWork, aiCharacters, options = {}) {
     const { minSimilarity = 0.7 } = options;
     const library = this.getKeywords();
 
-    const matchedWork = this.#bestMatch(aiWork, library.works, minSimilarity);
-    const matchedChars = [];
+    // 判断 AI 的 work 是否为"未识别"值
+    const isWorkUnknown = !aiWork ||
+      aiWork.toLowerCase() === 'unknown' ||
+      aiWork.toLowerCase() === 'original';
 
+    let matchedWork = this.#bestMatch(aiWork, library.works, minSimilarity);
+    const matchedChars = [];
+    const derivedWorks = new Set();
+
+    // 匹配每个 character
     if (Array.isArray(aiCharacters)) {
       for (const ch of aiCharacters) {
         const best = this.#bestMatch(ch, library.characters, minSimilarity);
-        matchedChars.push(best || ch);
+        const matchedChar = best || ch;
+        matchedChars.push(matchedChar);
+
+        // 从 character_works 推导 work
+        if (best && library.characterWorks[best]) {
+          derivedWorks.add(library.characterWorks[best]);
+        }
       }
     } else if (aiCharacters) {
       const best = this.#bestMatch(aiCharacters, library.characters, minSimilarity);
       matchedChars.push(best || aiCharacters);
+
+      if (best && library.characterWorks[best]) {
+        derivedWorks.add(library.characterWorks[best]);
+      }
+    }
+
+    // 如果 work 未识别或 AI 返回 Unknown/Original，但从 character 推导出了 work：
+    // - 只推导出了一个 work：使用该 work（即使 AI 返回了 Unknown/Original）
+    // - 推导出了多个 work：保留 AI 的 work（不覆盖，因为无法确定是哪个）
+    if (isWorkUnknown && derivedWorks.size === 1) {
+      matchedWork = [...derivedWorks][0];
     }
 
     return {
