@@ -284,7 +284,7 @@
     </nav>
 
     <!-- 全局顶部固定操作栏 -->
-    <div id="actionBar" class="action-bar hidden">
+    <div id="actionBar" class="action-bar">
         <div class="max-w-[1500px] mx-auto px-6 flex items-center justify-between gap-4">
             <div class="flex items-center gap-2 flex-wrap">
                 <button id="toggleSelectModeBtn" onclick="toggleSelectionMode()" class="bg-black text-white px-4 py-2 rounded-full flex items-center gap-2 hover:bg-gray-700 transition-all shadow-lg shadow-black/10 text-[10px] font-bold">
@@ -501,9 +501,13 @@
                 } else if (currentView === 'locations') {
                     renderFolders('city');
                 }
+
+                // 恢复操作栏状态
+                updateActionBarVisibility();
             } catch (e) {
                 // 如果恢复失败，默认显示 Gallery
                 renderGalleryView();
+                updateActionBarVisibility();
             }
         }
 
@@ -1380,13 +1384,8 @@
         }
 
         function updateActionBarVisibility() {
-            const actionBar = document.getElementById('actionBar');
             const toggleBtn = document.getElementById('toggleSelectModeBtn');
             const selectModeText = document.getElementById('selectModeText');
-
-            if (actionBar) {
-                actionBar.classList.toggle('hidden', !selectionMode);
-            }
 
             if (toggleBtn && selectModeText) {
                 selectModeText.textContent = selectionMode ? 'Cancel' : 'Select';
