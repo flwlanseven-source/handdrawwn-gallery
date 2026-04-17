@@ -253,7 +253,7 @@
 
         <div class="flex items-center gap-6 text-[10px] font-bold uppercase tracking-widest flex-wrap">
             <span id="nav-gallery" class="cursor-pointer hover:text-gray-400 transition-colors nav-active" onclick="switchToGallery()">Gallery</span>
-            <span id="nav-works" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToWorks()">Works</span>
+            <span id="nav-works" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToWorks()">SERIES</span>
             <span id="nav-timeline" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToTimeline()">Timeline</span>
             <span id="nav-locations" class="cursor-pointer hover:text-gray-400 transition-colors" onclick="switchToLocations()">Locations</span>
         </div>
@@ -782,7 +782,7 @@
                 return (workCounts.get(b) || 0) - (workCounts.get(a) || 0);
             });
 
-            let html = '<div class="mb-12 flex items-baseline gap-3"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[15px] md:text-xl text-gray-400 font-bold">(' + uniqueWorks.length + ' series)</span></div>' +
+            let html = '<div class="mb-12 flex items-baseline gap-3"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[15px] md:text-xl text-gray-400 font-bold">(' + uniqueWorks.length + ' items)</span></div>' +
                         '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">';
             uniqueWorks.forEach(work => {
                 const img = appData.find(item => item.work === work).thumb;
@@ -793,7 +793,7 @@
                                 '<div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>' +
                             '</div>' +
                             '<h3 class="serif text-sm md:text-xl font-bold mt-2 md:mt-4 group-hover:underline underline-offset-8">' + escapeHtml(work) + '</h3>' +
-                            '<p class="text-[8px] md:text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-1 md:mt-2">' + count + ' Works</p>' +
+                            '<p class="text-[8px] md:text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-1 md:mt-2">' + count + ' ITEMS</p>' +
                          '</div>';
             });
             contentArea.innerHTML = html + '</div>';
@@ -808,7 +808,7 @@
                 const count = appData.filter(i => i.date.startsWith(year)).length;
                 html += '<div class="border border-gray-100 p-12 bg-white list-item-hover transition-all cursor-pointer flex justify-between items-center group" onclick="renderTimelineMonths(\'' + year + '\')">' +
                             '<span class="serif text-7xl font-bold tracking-tighter">' + year + '</span>' +
-                            '<div class="text-right"><p class="text-[10px] uppercase font-bold tracking-widest opacity-40">Archive</p><p class="text-2xl font-light">' + count + ' Works</p></div>' +
+                            '<div class="text-right"><p class="text-[10px] uppercase font-bold tracking-widest opacity-40">Archive</p><p class="text-2xl font-light">' + count + ' ITEMS</p></div>' +
                          '</div>';
             });
             contentArea.innerHTML = html + '</div>';
@@ -829,7 +829,7 @@
                 const count = appData.filter(i => i.date.startsWith(year + '-' + m)).length;
                 html += '<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender(\'month\', \'' + year + '-' + m + '\')">' +
                             '<p class="serif text-3xl">' + monthNames[parseInt(m)-1] + '</p>' +
-                            '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' Items</p>' +
+                            '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' ITEMS</p>' +
                          '</div>';
             });
             contentArea.innerHTML = html + '</div>';
@@ -861,7 +861,7 @@
                 const count = valCounts.get(val) || 0;
                 html += '<div class="border border-gray-100 p-10 bg-white list-item-hover transition-all cursor-pointer group" onclick="applyFilterAndRender(\'' + type + '\', \'' + escapeForOnclick(val) + '\')">' +
                             '<p class="serif text-2xl">' + escapeHtml(val) + '</p>' +
-                            '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' Items</p>' +
+                            '<p class="text-[9px] mt-6 uppercase font-bold tracking-widest opacity-50">' + count + ' ITEMS</p>' +
                          '</div>';
             });
             contentArea.innerHTML = html + '</div>';
