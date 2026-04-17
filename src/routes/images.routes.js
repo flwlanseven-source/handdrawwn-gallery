@@ -277,36 +277,52 @@ router.post('/:id/rotate', authMiddleware, async (req, res) => {
   }
 });
 
-// 批量上传图片
+// 批量上传图片（并行处理）
 router.post('/bulk', authMiddleware, upload.array('images', 20), async (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: 'No image files provided' });
     }
 
+    // 并行处理所有图片，限制并发数为 3（避免 IO 瓶颈）
+    const concurrencyLimit = 3;
     const results = {
       uploaded: [],
       failed: []
     };
 
-    for (const file of req.files) {
-      try {
-        const result = await ImageService.processImage(file.path, req.user.id, {});
-        if (process.env.NODE_ENV !== 'test') {
-          addToAIQueue(result.id, result.thumbPath);
+    // 分批次处理
+    const batches = [];
+    for (let i = 0; i < req.files.length; i += concurrencyLimit) {
+      batches.push(req.files.slice(i, i + concurrencyLimit));
+    }
+
+    for (const batch of batches) {
+      const batchResults = await Promise.allSettled(
+        batch.map(async (file) => {
+          const result = await ImageService.processImage(file.path, req.user.id, {});
+          if (process.env.NODE_ENV !== 'test') {
+            addToAIQueue(result.id, result.thumbPath);
+          }
+          return {
+            id: result.id,
+            originalPath: result.originalPath,
+            thumbPath: result.thumbPath,
+            previewPath: result.previewPath
+          };
+        })
+      );
+
+      batchResults.forEach((promiseResult, index) => {
+        if (promiseResult.status === 'fulfilled') {
+          results.uploaded.push(promiseResult.value);
+        } else {
+          results.failed.push({
+            filename: batch[index].originalname,
+            error: promiseResult.reason?.message || 'Unknown error'
+          });
         }
-        results.uploaded.push({
-          id: result.id,
-          originalPath: result.originalPath,
-          thumbPath: result.thumbPath,
-          previewPath: result.previewPath
-        });
-      } catch (error) {
-        results.failed.push({
-          filename: file.originalname,
-          error: error.message
-        });
-      }
+      });
     }
 
     res.status(202).json({
@@ -314,6 +330,7 @@ router.post('/bulk', authMiddleware, upload.array('images', 20), async (req, res
       results
     });
   } catch (error) {
+    console.error('Bulk upload error:', error);
     res.status(500).json({ error: 'Failed to upload images' });
   }
 });

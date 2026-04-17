@@ -6,6 +6,9 @@ import { join } from 'path';
 const aiQueue = [];
 let isProcessing = false;
 
+// 并发控制：同时处理 2 个 AI 请求（避免 API 限流）
+const AI_CONCURRENCY = 2;
+
 export function addToAIQueue(imageId, imagePath) {
   aiQueue.push({ imageId, imagePath, addedAt: Date.now() });
 }
@@ -22,12 +25,25 @@ export async function processAIQueue() {
 
   isProcessing = true;
 
+  // 分批处理，每批并发数为 AI_CONCURRENCY
   while (aiQueue.length > 0) {
-    const job = aiQueue.shift();
-    try {
-      await AIService.processImageAI(job.imageId, job.imagePath);
-    } catch (error) {
-      console.error(`AI processing failed for image ${job.imageId}:`, error);
+    const batch = aiQueue.splice(0, AI_CONCURRENCY);
+
+    // 并发处理当前批次
+    await Promise.allSettled(
+      batch.map(async (job) => {
+        try {
+          await AIService.processImageAI(job.imageId, job.imagePath);
+          console.log(`[AI Queue] Processed image ${job.imageId}`);
+        } catch (error) {
+          console.error(`AI processing failed for image ${job.imageId}:`, error.message);
+        }
+      })
+    );
+
+    // 批次之间延迟 500ms，避免 API 限流
+    if (aiQueue.length > 0) {
+      await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
 

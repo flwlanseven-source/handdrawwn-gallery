@@ -4,6 +4,9 @@
  * API 文档：https://lbs.amap.com/api/webservice/guide/api/georegeo
  */
 
+// 内存缓存：坐标 -> 城市结果
+const cache = new Map();
+
 export class GeocodeService {
   /**
    * 将 GPS 坐标转换为城市名称
@@ -12,17 +15,45 @@ export class GeocodeService {
    * @returns {Promise<{city: string, province: string, district: string}>}
    */
   static async reverseGeocode(lat, lon) {
+    // 生成缓存 key（保留 4 位小数，约 10 米精度）
+    const cacheKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+
+    // 检查缓存
+    if (cache.has(cacheKey)) {
+      const cached = cache.get(cacheKey);
+      console.log(`[Geocode/Cache] Hit: ${cacheKey} -> ${cached.city}`);
+      return cached;
+    }
+
     // 使用高德地图 API（需要 API Key）
     // 也可以使用百度地图：https://lbsyun.baidu.com/index.php?title=webapi/guide/webservice-geocoding
     const apiKey = process.env.GEocode_API_KEY || '';
 
     // 如果配置了高德 API Key，使用高德
     if (apiKey) {
-      return this.geocodeWithAmap(lat, lon, apiKey);
+      const result = await this.geocodeWithAmap(lat, lon, apiKey);
+      cache.set(cacheKey, result);
+      return result;
     }
 
     // 否则使用免费的 OpenStreetMap Nominatim（需要国际网络）
-    return this.geocodeWithNominatim(lat, lon);
+    const result = await this.geocodeWithNominatim(lat, lon);
+    cache.set(cacheKey, result);
+    return result;
+  }
+
+  /**
+   * 清除缓存（用于测试）
+   */
+  static clearCache() {
+    cache.clear();
+  }
+
+  /**
+   * 获取缓存统计
+   */
+  static getCacheStats() {
+    return { size: cache.size };
   }
 
   /**
