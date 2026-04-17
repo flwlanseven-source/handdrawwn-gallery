@@ -447,10 +447,63 @@
                 }));
 
                 buildIndex();
-                renderGalleryView();
+
+                // 从 sessionStorage 恢复视图状态
+                restoreViewState();
             } catch (error) {
                 console.error('Failed to load images:', error);
                 contentArea.innerHTML = '<div class="text-center py-20"><p class="serif text-2xl text-gray-400">Failed to load gallery. Please refresh the page.</p></div>';
+            }
+        }
+
+        function saveViewState() {
+            try {
+                sessionStorage.setItem('currentView', currentView);
+                sessionStorage.setItem('currentFilter', JSON.stringify(currentFilter));
+                sessionStorage.setItem('currentSearch', currentSearch);
+                sessionStorage.setItem('currentSort', currentSort);
+            } catch (e) {}
+        }
+
+        function restoreViewState() {
+            try {
+                const savedView = sessionStorage.getItem('currentView');
+                const savedFilter = sessionStorage.getItem('currentFilter');
+                const savedSearch = sessionStorage.getItem('currentSearch');
+                const savedSort = sessionStorage.getItem('currentSort');
+
+                if (savedView) {
+                    currentView = savedView;
+                    highlightNav(currentView);
+                }
+
+                if (savedFilter) {
+                    currentFilter = JSON.parse(savedFilter);
+                }
+
+                if (savedSearch) {
+                    currentSearch = savedSearch;
+                    searchInput.value = savedSearch;
+                }
+
+                if (savedSort) {
+                    currentSort = savedSort;
+                    sortSelect.value = savedSort;
+                }
+
+                // 根据视图类型渲染
+                if (currentView === 'gallery') {
+                    renderGalleryView();
+                } else if (currentView === 'timeline') {
+                    renderTimelineYears();
+                } else if (currentView === 'works') {
+                    renderWorksGrid();
+                } else if (currentView === 'locations') {
+                    renderFolders('city');
+                }
+            } catch (e) {
+                // 如果恢复失败，默认显示 Gallery
+                renderGalleryView();
             }
         }
 
@@ -522,24 +575,28 @@
             currentSearch = '';
             searchInput.value = '';
             highlightNav('gallery');
+            saveViewState();
             renderGalleryView();
         };
 
         window.switchToTimeline = function() {
             currentView = 'timeline';
             highlightNav('timeline');
+            saveViewState();
             renderTimelineYears();
         };
 
         window.switchToWorks = function() {
             currentView = 'works';
             highlightNav('works');
+            saveViewState();
             renderWorksGrid();
         };
 
         window.switchToLocations = function() {
             currentView = 'locations';
             highlightNav('locations');
+            saveViewState();
             renderFolders('city');
         };
 
@@ -806,6 +863,7 @@
             searchInput.value = '';
             currentView = 'gallery';
             highlightNav('gallery');
+            saveViewState();
             renderGalleryView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -1103,12 +1161,14 @@
 
         function onSearchChange() {
             currentSearch = searchInput.value;
+            saveViewState();
             if (currentView === 'gallery') renderGalleryView();
             else { currentView = 'gallery'; highlightNav('gallery'); renderGalleryView(); }
         }
 
         function onSortChange() {
             currentSort = sortSelect.value;
+            saveViewState();
             if (currentView === 'gallery') renderGalleryView();
         }
 
