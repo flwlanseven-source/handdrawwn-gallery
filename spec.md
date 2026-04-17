@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.21
-**状态**: ✅ 导航栏 Timeline 和 Works 位置对调
+**版本**: 2.22
+**状态**: ✅ 统一计数单位为 ITEMS + 导航栏 Works 改名为 SERIES
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -298,6 +298,7 @@ CREATE TABLE image_tags (
 49. **页面状态持久化** - 刷新页面后保持当前视图、筛选、搜索、排序状态
 50. **页面计数显示优化** - Gallery/Timeline/Works/Locations 页面标题旁显示内容计数，字号为标题 1/2
 51. **导航栏位置调整** - Timeline 和 Works 位置对调（Gallery → Works → Timeline → Locations）
+52. **命名统一** - 导航栏 Works 改名为 SERIES，所有子页面计数单位统一为 ITEMS
 
 ### 🚧 立即可做
 暂无，核心功能已完成
