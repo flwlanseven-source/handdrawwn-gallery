@@ -1373,12 +1373,13 @@
             }
 
             // 更新按钮显示状态
+            // Select All 在选择模式下始终显示，其他按钮只在有选中内容时显示
             const hasSelection = selectedIds.size > 0;
             const selectAllBtn = document.getElementById('selectAllBtn');
             const downloadBtn = document.getElementById('downloadSelectedBtn');
             const deleteBtn = document.getElementById('deleteSelectedBtn');
 
-            if (selectAllBtn) selectAllBtn.style.display = hasSelection ? 'inline-flex' : 'none';
+            if (selectAllBtn) selectAllBtn.style.display = selectionMode ? 'inline-flex' : 'none';
             if (downloadBtn) downloadBtn.style.display = hasSelection ? 'inline-flex' : 'none';
             if (deleteBtn) deleteBtn.style.display = hasSelection ? 'inline-flex' : 'none';
         }
