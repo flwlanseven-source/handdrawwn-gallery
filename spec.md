@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.20
-**状态**: ✅ 修复旋转后缩略图同步问题
+**版本**: 2.21
+**状态**: ✅ 导航栏 Timeline 和 Works 位置对调
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -296,6 +296,8 @@ CREATE TABLE image_tags (
 47. **排序规则优化** - Works、Locations 页面按文件夹内图片数量从多到少排序
 48. **移动端适配** - 所有页面支持响应式自适应（@max-width: 640px 和 @max-width: 400px）
 49. **页面状态持久化** - 刷新页面后保持当前视图、筛选、搜索、排序状态
+50. **页面计数显示优化** - Gallery/Timeline/Works/Locations 页面标题旁显示内容计数，字号为标题 1/2
+51. **导航栏位置调整** - Timeline 和 Works 位置对调（Gallery → Works → Timeline → Locations）
 
 ### 🚧 立即可做
 暂无，核心功能已完成
