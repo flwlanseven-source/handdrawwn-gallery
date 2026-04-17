@@ -746,11 +746,11 @@
                     'onclick="event.stopPropagation(); toggleSelect(' + item.id + ')" ' +
                     'class="w-5 h-5 rounded border-2 border-white cursor-pointer">' +
                     '</div>' : '';
-                const deleteBtn = (!selectionMode && window.isAdmin) ? '<button onclick="event.stopPropagation(); confirmDelete(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5" title="Delete">' +
+                const deleteBtn = (!selectionMode && isAdmin) ? '<button onclick="event.stopPropagation(); confirmDelete(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5" title="Delete">' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>' +
                     '</button>' : '';
                 const rot = item.rotation || 0;
-                const rotateBtn = window.isAdmin ? '<button onclick="event.stopPropagation(); rotateImage(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 hover:bg-black text-white rounded-full p-1.5" title="Rotate 90°">' +
+                const rotateBtn = isAdmin ? '<button onclick="event.stopPropagation(); rotateImage(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 hover:bg-black text-white rounded-full p-1.5" title="Rotate 90°">' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.55-13.57L21.5 6"/></svg>' +
                     '</button>' : '';
                 html += '<div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(' + item.id + ')">' +
@@ -783,17 +783,17 @@
             });
 
             let html = '<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[10px] text-gray-400">' + uniqueWorks.length + ' series</span></div>' +
-                        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">';
+                        '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">';
             uniqueWorks.forEach(work => {
                 const img = appData.find(item => item.work === work).thumb;
                 const count = workCounts.get(work) || 0;
                 html += '<div class="group cursor-pointer" onclick="applyFilterAndRender(\'work\', \'' + escapeForOnclick(work) + '\')">' +
-                            '<div class="bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden relative">' +
-                                '<img src="' + img + '" class="w-full h-auto object-cover" alt="' + work + ' cover" loading="lazy">' +
+                            '<div class="aspect-square bg-white border border-gray-100 shadow-sm group-hover:shadow-xl transition-all overflow-hidden relative">' +
+                                '<img src="' + img + '" class="w-full h-full object-cover" alt="' + work + ' cover" loading="lazy">' +
                                 '<div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>' +
                             '</div>' +
-                            '<h3 class="serif text-xl font-bold mt-4 group-hover:underline underline-offset-8">' + escapeHtml(work) + '</h3>' +
-                            '<p class="text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-2">' + count + ' Works</p>' +
+                            '<h3 class="serif text-sm md:text-xl font-bold mt-2 md:mt-4 group-hover:underline underline-offset-8">' + escapeHtml(work) + '</h3>' +
+                            '<p class="text-[8px] md:text-[9px] text-gray-400 uppercase font-bold tracking-[0.2em] mt-1 md:mt-2">' + count + ' Works</p>' +
                          '</div>';
             });
             contentArea.innerHTML = html + '</div>';
@@ -881,7 +881,7 @@
             document.getElementById('modalImg').src = item.preview || item.thumb;
             document.getElementById('modalImg').alt = item.char + ' from ' + item.work;
             document.getElementById('modalImg').style.transform = 'rotate(' + rot + 'deg)';
-            document.getElementById('modalRotateBtn').classList.toggle('hidden', !window.isAdmin);
+            document.getElementById('modalRotateBtn').classList.toggle('hidden', !isAdmin);
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
@@ -1251,10 +1251,10 @@
 
                 // 根据当前视图重新渲染
                 if (currentView === 'gallery') renderGalleryView();
-                else if (currentView === 'timeline') renderTimelineView();
+                else if (currentView === 'timeline') renderTimelineYears();
                 else if (currentView === 'works') renderWorksGrid();
-                else if (currentView === 'locations') renderLocationsList();
-                else if (currentView === 'albums') renderAlbumsGrid();
+                else if (currentView === 'locations') renderFolders('city');
+                else if (currentView === 'albums') renderAlbumsView();
             } catch (error) {
                 alert('Failed to rotate image: ' + error.message);
             }
