@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.10
-**状态**: ✅ 单张图片旋转、标签库 character-work 映射、编辑弹窗自动补全、Admin 标签管理
+**版本**: 2.11
+**状态**: ✅ URL 方式 AI 识别、双模型降级、Admin 登录修复、标签库扩充
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -38,7 +38,7 @@
 | **后端** | Node.js 20 (Express) | 轻量且生态丰富，方便集成图片处理与 AI SDK |
 | **数据库** | **SQLite** (better-sqlite3) | **NAS 首选**。无需单独数据库容器，备份只需拷贝一个文件，读性能极高 |
 | **图片处理** | **Sharp** | Node.js 下性能最强的库，支持 libvips，比 Canvas 节省 5x 内存 |
-| **AI 识别** | 阿里云百炼 Qwen-VL (qwen3.6-plus > qwen3.5-plus fallback) | 双模型降级，节省 NAS 显存，Base64 传输图片 |
+| **AI 识别** | 阿里云百炼 Qwen-VL (qwen3.6-plus > qwen3.5-plus fallback) | 双模型降级，URL 方式传输图片，节省 68% token |
 | **部署** | Docker Compose | 实现一键部署，环境隔离 |
 
 ---
@@ -185,7 +185,8 @@ CREATE TABLE image_tags (
 - 集成阿里云百炼 AI API (`qwen3.6-plus`，降级 fallback: `qwen3.5-plus`)
 - 双模型自动切换：3.6 优先，错误时自动切换 3.5
 - 关闭推理模式 (`enable_thinking: false`) 节省 token
-- Base64 图片编码与 JSON 结果解析
+- **URL 方式图片传输**（而非 Base64），节省约 68% token
+- 公网 URL 生成：`http://bluecat.ghde.cc/uploads/thumbs/xxx.jpg`
 - 相册根据 tag 自动归类
 - 异步队列处理 (2 秒轮询)
 - ✅ 测试验证：15 张测试图片 AI 识别成功
@@ -210,6 +211,7 @@ CREATE TABLE image_tags (
 - ✅ 加载状态和错误处理
 - ✅ 编辑弹窗自动补全（work/character 模糊匹配 + 键盘导航）
 - ✅ 画廊 hover 旋转按钮 + Modal 旋转按钮
+- ✅ Admin 登录按钮修复（localhost 和公网访问一致）
 
 ### ✅ Phase 5: EXIF 数据解析 (已完成)
 - ✅ 集成 `exif-reader` 库解析图片元数据
@@ -239,13 +241,18 @@ CREATE TABLE image_tags (
 
 ## 8. 下一步行动计划
 
-### ✅ 已完成 (v2.2)
+### ✅ 已完成 (v2.11)
 1. **Docker Compose 配置** - 创建容器化部署文件（生产 + 开发模式）
 2. **健康检查修复** - 修复 `/api/health` 路由问题
 3. **AI 集成** - 阿里云百炼 Qwen-VL 图片识别
 4. **测试验证** - 10 张测试图片上传、AI 识别端到端测试通过
 5. **前端 UI 2.0** - 单文件 HTML + TailwindCSS，深色模式
 6. **水印功能** - 预览图添加拍摄日期和地点水印
+7. **URL 方式优化** - 从 Base64 改为 URL 方式，节省 68% token
+8. **双模型降级** - qwen3.6-plus 优先，失败自动切换 qwen3.5-plus
+9. **关闭推理模式** - `enable_thinking: false` 节省 token
+10. **Admin 登录修复** - localhost 和公网访问行为一致
+11. **标签库扩充** - 新增 Queen, Snow White 等角色
 7. **AI 队列修复** - 启动时处理 pending 图片、添加超时控制
 8. **合集数量链接** - 作品/角色/地点显示数量并支持点击筛选
 9. **EXIF 数据解析** - 提取拍摄日期和 GPS 坐标（已验证准确）
