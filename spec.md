@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.11
-**状态**: ✅ URL 方式 AI 识别、双模型降级、Admin 登录修复、标签库扩充
+**版本**: 2.12
+**状态**: ✅ v2.12 功能完善 - 全局操作栏、统一缩略图、排序优化、旋转功能、移动端适配
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -291,6 +291,10 @@ CREATE TABLE image_tags (
 42. **Admin 标签管理** - GET/POST/PUT/DELETE `/api/images/admin/tags`，增删改标签库
 43. **AI 自动推导 work** - 识别出 character 但 work 为 Unknown/Original 时，从 character_works 自动推导
 44. **单张图片旋转** - 画廊 hover 旋转按钮 + Modal 旋转按钮，rotation 0/90/180/270 持久化
+45. **全局顶部固定操作栏** - Select/Select All/Download/Delete 按钮固定在页首，支持 Gallery/Timeline/Works/Locations 页面
+46. **统一缩略图尺寸** - Works 页面文件夹缩略图与 Gallery 保持一致（400px 宽度）
+47. **排序规则优化** - Works、Locations 页面按文件夹内图片数量从多到少排序
+48. **移动端适配** - 所有页面支持响应式自适应（@max-width: 640px 和 @max-width: 400px）
 
 ### 🚧 立即可做
 暂无，核心功能已完成
