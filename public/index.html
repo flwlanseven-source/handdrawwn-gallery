@@ -1251,11 +1251,10 @@
                 const img = appData.find(i => i.id === id);
                 if (img) {
                     img.rotation = data.rotation;
-                    // 如果 modal 中正在查看该图片，也更新旋转
-                    if (currentEditImage && currentEditImage.id === id) {
-                        document.getElementById('modalImg').style.transform = 'rotate(' + data.rotation + 'deg)';
-                    }
                 }
+
+                // 关闭 modal（如果打开）
+                closeModal();
 
                 // 根据当前视图重新渲染
                 if (currentView === 'gallery') renderGalleryView();
