@@ -1098,13 +1098,16 @@
                 authArea.classList.add('flex');
                 usernameDisplay.textContent = user.username + (isAdmin ? ' (Admin)' : '');
                 uploadBtn.classList.remove('hidden');
-                loginBtn.classList.add('hidden');
+                // 非 admin 用户也显示 Admin 按钮，允许切换账号
+                loginBtn.classList.remove('hidden');
+                loginBtn.textContent = isAdmin ? 'Admin' : 'Switch Account';
             } else {
                 isAdmin = false;
                 authArea.classList.add('hidden');
                 authArea.classList.remove('flex');
                 uploadBtn.classList.add('hidden');
                 loginBtn.classList.remove('hidden');
+                loginBtn.textContent = 'Admin';
             }
         }
 
