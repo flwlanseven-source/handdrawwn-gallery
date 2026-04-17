@@ -730,6 +730,7 @@
                 titleHtml = '<div class="mb-12 flex justify-between items-end">' +
                     '<div><h2 class="serif text-4xl font-bold tracking-tighter">Recent Collections</h2>' +
                     '<div class="h-1 w-10 bg-black mt-1"></div></div>' +
+                    '<span class="text-[10px] text-gray-400">(' + appData.length + ' images)</span>' +
                     '</div>';
             }
 
@@ -782,7 +783,7 @@
                 return (workCounts.get(b) || 0) - (workCounts.get(a) || 0);
             });
 
-            let html = '<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[10px] text-gray-400">' + uniqueWorks.length + ' series</span></div>' +
+            let html = '<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[10px] text-gray-400">(' + uniqueWorks.length + ' series)</span></div>' +
                         '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">';
             uniqueWorks.forEach(work => {
                 const img = appData.find(item => item.work === work).thumb;
@@ -802,7 +803,7 @@
 
         window.renderTimelineYears = function() {
             const years = [...new Set(appData.map(item => item.date.substring(0, 4)))].sort().reverse();
-            let html = '<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Timeline</h2></div>' +
+            let html = '<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Timeline</h2><span class="text-[10px] text-gray-400">(' + years.length + ' years)</span></div>' +
                         '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
             years.forEach(year => {
                 const count = appData.filter(i => i.date.startsWith(year)).length;
@@ -848,7 +849,14 @@
                 return (valCounts.get(b) || 0) - (valCounts.get(a) || 0);
             });
 
-            let html = '<div class="mb-12 flex flex-col gap-2"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">' + type + 's</h2></div>' +
+            // 根据类型设置标题和计数显示
+            const titleMap = {
+                'city': { title: 'Locations', label: 'cities' }
+            };
+            const titleConfig = titleMap[type] || { title: type + 's', label: 'items' };
+            const countLabel = type === 'city' ? 'cities' : 'folders';
+
+            let html = '<div class="mb-12 flex justify-between items-center"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">' + titleConfig.title + '</h2><span class="text-[10px] text-gray-400">(' + vals.length + ' ' + countLabel + ')</span></div>' +
                         '<div class="grid grid-cols-2 md:grid-cols-4 gap-6">';
             vals.forEach(val => {
                 const count = valCounts.get(val) || 0;
