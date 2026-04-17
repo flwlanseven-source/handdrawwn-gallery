@@ -1,35 +1,87 @@
 import { getDatabase } from '../database/connection.js';
-import fs from 'fs/promises';
 import { CharacterKnowledgeService } from './character-knowledge.service.js';
 import { KeywordsService } from './keywords.service.js';
 
 export class AIService {
   /**
-   * 将图片文件转换为 Base64 编码
+   * 将图片文件转换为 Base64 编码（备用方案）
+   * 当前使用 URL 方式，此方法保留以备不时之需
    */
-  static async imageToBase64(imagePath) {
-    // 处理路径：如果是相对路径（不以 / 开头），加上 process.cwd()
-    // 如果是以 /uploads 开头，替换为 /app/uploads
-    const fullPath = imagePath.startsWith('/uploads')
-      ? process.cwd() + imagePath
-      : imagePath;
+  // static async imageToBase64(imagePath) {
+  //   // 处理路径：如果是相对路径（不以 / 开头），加上 process.cwd()
+  //   // 如果是以 /uploads 开头，替换为 /app/uploads
+  //   const fullPath = imagePath.startsWith('/uploads')
+  //     ? process.cwd() + imagePath
+  //     : imagePath;
+  //
+  //   const imageData = await fs.readFile(fullPath);
+  //   const base64 = imageData.toString('base64');
+  //
+  //   // 确定 MIME 类型
+  //   const ext = imagePath.split('.').pop().toLowerCase();
+  //   const mimeTypes = {
+  //     'jpg': 'image/jpeg',
+  //     'jpeg': 'image/jpeg',
+  //     'png': 'image/png',
+  //     'gif': 'image/gif',
+  //     'webp': 'image/webp'
+  //   };
+  //   const mimeType = mimeTypes[ext] || 'image/jpeg';
+  //
+  //   return `data:${mimeType};base64,${base64}`;
+  // }
 
-    const imageData = await fs.readFile(fullPath);
-    const base64 = imageData.toString('base64');
+  /**
+   * 生成图片公网 URL（用于 AI 识别）
+   * /uploads 目录公开访问，UUID 文件名本身具有安全性
+   */
+  static generateTempUrl(imagePath) {
+    const publicUrl = process.env.AI_PUBLIC_URL || 'http://bluecat.ghde.cc';
 
-    // 确定 MIME 类型
-    const ext = imagePath.split('.').pop().toLowerCase();
-    const mimeTypes = {
-      'jpg': 'image/jpeg',
-      'jpeg': 'image/jpeg',
-      'png': 'image/png',
-      'gif': 'image/gif',
-      'webp': 'image/webp'
-    };
-    const mimeType = mimeTypes[ext] || 'image/jpeg';
+    // 将本地路径转换为相对路径
+    // imagePath 格式：/app/uploads/thumbs/xxx.jpg 或 /uploads/thumbs/xxx.jpg
+    let relativePath = imagePath;
+    if (imagePath.startsWith(process.cwd())) {
+      relativePath = imagePath.replace(process.cwd(), '');
+    }
+    if (relativePath.startsWith('/app')) {
+      relativePath = relativePath.replace(/^\/app/, '');
+    }
 
-    return `data:${mimeType};base64,${base64}`;
+    const imageUrl = `${publicUrl}${relativePath}`;
+    console.log(`[AI] Using image URL: ${imageUrl}`);
+
+    return imageUrl;
   }
+
+  /**
+   * 验证临时 URL 签名（已禁用，/uploads 为公开访问）
+   */
+  // static verifyTempUrl(url) {
+  //   try {
+  //     const urlObj = new URL(url);
+  //     const expiry = parseInt(urlObj.searchParams.get('t'));
+  //     const signature = urlObj.searchParams.get('s');
+  //
+  //     // 检查是否过期
+  //     if (Date.now() / 1000 > expiry) {
+  //       return false;
+  //     }
+  //
+  //     // 验证签名
+  //     const pathname = urlObj.pathname;
+  //     const secret = process.env.JWT_SECRET || 'default-secret';
+  //     const expectedSignature = crypto
+  //       .createHmac('sha256', secret)
+  //       .update(`${pathname}${expiry}`)
+  //       .digest('hex')
+  //       .substring(0, 16);
+  //
+  //     return signature === expectedSignature;
+  //   } catch (e) {
+  //     return false;
+  //   }
+  // }
 
   /**
    * 构建 AI 识别的 Prompt
@@ -88,68 +140,97 @@ export class AIService {
 
   /**
    * 调用 AI API 进行图片识别
+   * 模型优先级：qwen3.6-plus > qwen3.5-plus（错误时切换）
+   * 使用公网 URL 方式传递图片，节省 token（约 95% 图片输入 token）
    */
   static async identifyImage(imagePath, options = {}) {
     const apiKey = process.env.AI_API_KEY;
     const apiEndpoint = process.env.AI_API_ENDPOINT || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
-    const model = process.env.AI_MODEL || 'qwen-vl-max-latest';
+    // 默认使用 qwen3.6-plus，错误时切换到 qwen3.5-plus
+    const primaryModel = process.env.AI_MODEL || 'qwen3.6-plus';
+    const fallbackModel = 'qwen3.5-plus';
 
-    // 将图片转换为 Base64
-    const base64Image = await this.imageToBase64(imagePath);
+    // 生成图片公网 URL（/uploads 目录公开访问）
+    const imageUrl = this.generateTempUrl(imagePath);
 
     // 添加超时控制（60 秒）
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-    try {
-      const response = await fetch(`${apiEndpoint}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: this.buildPrompt(options) },
-                { type: 'image_url', image_url: { url: base64Image } }
-              ]
-            }
-          ],
-          max_tokens: 500,
-          temperature: 0.1
-        }),
-        signal: controller.signal
-      });
+    // 模型切换逻辑：优先 3.6，失败则切换 3.5
+    const modelsToTry = [primaryModel, fallbackModel];
+    let lastError = null;
 
-      clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`AI API error: ${response.status} - ${errorText}`);
-      }
-
-      const data = await response.json();
-      const content = data.choices[0].message.content;
-
-      // 解析 JSON 响应
+    for (const model of modelsToTry) {
       try {
-        // 移除可能的 markdown 代码块标记
-        const jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
-        return JSON.parse(jsonStr);
-      } catch (e) {
-        throw new Error(`Failed to parse AI response: ${content}`);
+        console.log(`[AI] Trying model: ${model}, URL: ${imageUrl}`);
+
+        const response = await fetch(`${apiEndpoint}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: this.buildPrompt(options) },
+                  { type: 'image_url', image_url: { url: imageUrl } }
+                ]
+              }
+            ],
+            max_tokens: 500,
+            temperature: 0.1,
+            // 关闭推理以节省 token（适用于 Qwen3.x 系列）
+            enable_thinking: false
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          lastError = new Error(`AI API error (${model}): ${response.status} - ${errorText}`);
+          console.warn(`[AI] Model ${model} failed, status ${response.status}`);
+          // 继续尝试下一个模型
+          continue;
+        }
+
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+
+        // 解析 JSON 响应
+        try {
+          // 移除可能的 markdown 代码块标记
+          const jsonStr = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+          console.log(`[AI] Model ${model} succeeded`);
+          return JSON.parse(jsonStr);
+        } catch (e) {
+          lastError = new Error(`Failed to parse AI response: ${content}`);
+          console.warn(`[AI] Model ${model} parse error`);
+          // 解析错误也继续尝试下一个模型
+          continue;
+        }
+      } catch (error) {
+        clearTimeout(timeoutId);
+        if (error.name === 'AbortError') {
+          lastError = new Error('AI API request timeout (60s)');
+          console.warn(`[AI] Model ${model} timeout`);
+          continue;
+        }
+        lastError = error;
+        console.warn(`[AI] Model ${model} error: ${error.message}`);
+        // 继续尝试下一个模型
       }
-    } catch (error) {
-      clearTimeout(timeoutId);
-      if (error.name === 'AbortError') {
-        throw new Error('AI API request timeout (60s)');
-      }
-      throw error;
     }
+
+    // 两个模型都失败，抛出最终错误
+    console.error('[AI] All models failed');
+    throw lastError || new Error('AI service unavailable');
   }
 
   /**

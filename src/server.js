@@ -31,7 +31,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/images', imagesRoutes);
 
-// 静态文件服务
+// 静态文件服务（/uploads 公开访问，UUID 文件名本身具有安全性）
 app.use('/uploads', express.static(join(__dirname, '../uploads')));
 app.use(express.static(join(__dirname, '../public')));
 
