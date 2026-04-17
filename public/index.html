@@ -782,7 +782,7 @@
                 return (workCounts.get(b) || 0) - (workCounts.get(a) || 0);
             });
 
-            let html = '<div class="mb-12 flex items-baseline gap-3"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[15px] md:text-xl text-gray-400 font-bold">(' + uniqueWorks.length + ' items)</span></div>' +
+            let html = '<div class="mb-12 flex items-baseline gap-3"><h2 class="serif text-3xl font-bold uppercase tracking-tighter">Collections</h2><span class="text-[15px] md:text-xl text-gray-400 font-bold">(' + uniqueWorks.length + ' series)</span></div>' +
                         '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">';
             uniqueWorks.forEach(work => {
                 const img = appData.find(item => item.work === work).thumb;
