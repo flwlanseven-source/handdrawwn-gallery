@@ -325,9 +325,11 @@ router.post('/bulk', authMiddleware, upload.array('images', 20), async (req, res
       });
     }
 
+    // 简化响应，避免 NPS 反向代理 502 错误
     res.status(202).json({
       message: `Successfully uploaded ${results.uploaded.length} images`,
-      results
+      count: results.uploaded.length,
+      failed: results.failed.length
     });
   } catch (error) {
     console.error('Bulk upload error:', error);

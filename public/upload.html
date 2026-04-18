@@ -472,10 +472,10 @@
                     throw new Error(data.error || 'Upload failed');
                 }
 
-                progressText.textContent = `Upload complete! ${data.results.uploaded.length} images uploaded. AI processing will start shortly.`;
+                progressText.textContent = `Upload complete! ${data.count} images uploaded. AI processing will start shortly.`;
 
-                if (data.results.failed.length > 0) {
-                    showSuccess(`${data.results.uploaded.length} uploaded, ${data.results.failed.length} failed`);
+                if (data.failed > 0) {
+                    showSuccess(`${data.count} uploaded, ${data.failed} failed`);
                 } else {
                     showSuccess('All images uploaded successfully! Redirecting...');
                 }
