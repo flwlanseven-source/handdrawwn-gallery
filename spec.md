@@ -6,8 +6,8 @@
 
 # 📘 HandDrawn Gallery 项目规格文档 (PROJECT_SPEC.md)
 
-**版本**: 2.23
-**状态**: ✅ 简化批量上传响应避免 502 错误
+**版本**: 2.24
+**状态**: ✅ 首页图片懒加载 + 分批渲染，减少页面抖动
 **目标**: 构建一个运行在 NAS Docker 环境中的、AI 驱动的个人手绘漫画管理平台。
 
 ---
@@ -300,6 +300,7 @@ CREATE TABLE image_tags (
 51. **导航栏位置调整** - Timeline 和 Works 位置对调（Gallery → Works → Timeline → Locations）
 52. **命名统一** - 导航栏 Works 改名为 SERIES，所有子页面计数单位统一为 ITEMS
 53. **502 错误修复** - 简化批量上传响应格式，避免 NPS 反向代理响应过大导致 502
+54. **图片懒加载** - Gallery 页面使用 IntersectionObserver 分批加载（每批 30 张），减少初始渲染时间和页面抖动
 
 ### 🚧 立即可做
 暂无，核心功能已完成
