@@ -420,6 +420,16 @@
         const uploadBtn = document.getElementById('uploadBtn');
         const backTop = document.getElementById('backToTop');
 
+        // 懒加载配置
+        let lazyLoadState = {
+            items: [],
+            renderedCount: 0,
+            batchSize: 20,
+            isLoading: false,
+            observer: null,
+            containerEl: null
+        };
+
         const countIndex = { album: new Map(), work: new Map(), char: new Map(), city: new Map() };
 
         // 从 API 加载数据
@@ -579,6 +589,10 @@
             currentSearch = '';
             searchInput.value = '';
             highlightNav('gallery');
+            // 清理懒加载
+            if (lazyLoadState.observer) {
+                lazyLoadState.observer.disconnect();
+            }
             saveViewState();
             renderGalleryView();
         };
@@ -712,6 +726,11 @@
         };
 
         window.renderGalleryView = function() {
+            // 清理之前的懒加载
+            if (lazyLoadState.observer) {
+                lazyLoadState.observer.disconnect();
+            }
+
             const data = getFilteredData();
             let titleHtml = '';
             if (currentFilter) {
@@ -739,8 +758,66 @@
                 return;
             }
 
-            let html = titleHtml + '<div class="masonry-container">';
-            data.forEach(item => {
+            // 初始化懒加载状态
+            lazyLoadState = {
+                items: data,
+                renderedCount: 0,
+                batchSize: 30,
+                isLoading: false,
+                containerEl: null,
+                loadMoreEl: null
+            };
+
+            // 创建容器和加载更多占位元素
+            const html = titleHtml + '<div class="masonry-container" id="masonry-container"></div>';
+            contentArea.innerHTML = html;
+
+            lazyLoadState.containerEl = document.getElementById('masonry-container');
+
+            // 创建"加载更多"占位元素（用于 IntersectionObserver）
+            const loadMoreEl = document.createElement('div');
+            loadMoreEl.id = 'load-more-trigger';
+            loadMoreEl.style.cssText = 'height: 20px; width: 100%;';
+            contentArea.appendChild(loadMoreEl);
+            lazyLoadState.loadMoreEl = loadMoreEl;
+
+            // 加载第一批
+            loadMoreImages();
+
+            // 设置 IntersectionObserver
+            lazyLoadState.observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !lazyLoadState.isLoading) {
+                        loadMoreImages();
+                    }
+                });
+            }, { rootMargin: '200px' });
+
+            lazyLoadState.observer.observe(loadMoreEl);
+
+            lucideCreateIcons();
+        };
+
+        // 分批加载图片
+        function loadMoreImages() {
+            if (lazyLoadState.isLoading) return;
+
+            const { items, renderedCount, batchSize, containerEl } = lazyLoadState;
+            if (renderedCount >= items.length) {
+                // 全部加载完成，移除占位元素
+                if (lazyLoadState.loadMoreEl) {
+                    lazyLoadState.loadMoreEl.style.display = 'none';
+                }
+                return;
+            }
+
+            lazyLoadState.isLoading = true;
+
+            // 获取下一批数据
+            const batch = items.slice(renderedCount, renderedCount + batchSize);
+            let html = '';
+
+            batch.forEach(item => {
                 const checkbox = selectionMode ? '<div class="absolute top-3 left-3 z-20">' +
                     '<input type="checkbox" ' + (selectedIds.has(item.id) ? 'checked ' : '') +
                     'onclick="event.stopPropagation(); toggleSelect(' + item.id + ')" ' +
@@ -753,6 +830,7 @@
                 const rotateBtn = isAdmin ? '<button onclick="event.stopPropagation(); rotateImage(' + item.id + ')" class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 hover:bg-black text-white rounded-full p-1.5" title="Rotate 90°">' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.55-13.57L21.5 6"/></svg>' +
                     '</button>' : '';
+
                 html += '<div class="masonry-item relative group card-paper rounded-sm overflow-hidden cursor-zoom-in" onclick="openModal(' + item.id + ')">' +
                     checkbox +
                     deleteBtn +
@@ -760,7 +838,6 @@
                     '<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">' +
                     '<span class="bg-black text-white text-[9px] px-2 py-1 font-bold uppercase tracking-tighter">' + escapeHtml(item.char) + ' · ' + escapeHtml(item.work) + '</span>' +
                     '</div>' +
-                    deleteBtn +
                     '<div class="absolute bottom-3 right-3 z-10 text-right pointer-events-none watermark">' +
                     '<p class="text-[9px] text-white font-bold drop-shadow-lg">' + escapeHtml(item.city) + '</p>' +
                     '<p class="text-[8px] text-white/60 drop-shadow-lg">' + item.date + '</p>' +
@@ -768,9 +845,20 @@
                     '<img src="' + item.thumb + '" class="w-full h-auto block transition-transform duration-300 group-hover:scale-105" style="transform: rotate(' + rot + 'deg);" alt="' + escapeHtml(item.char) + ' from ' + escapeHtml(item.work) + '" loading="lazy" onerror="this.src=\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/%3E%3Ctext fill=%22%23999%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22%3EImage not available%3C/text%3E%3C/svg%3E\'">' +
                     '</div>';
             });
-            contentArea.innerHTML = html + '</div>';
-            lucideCreateIcons();
-        };
+
+            // 追加到容器
+            containerEl.insertAdjacentHTML('beforeend', html);
+
+            lazyLoadState.renderedCount += batch.length;
+            lazyLoadState.isLoading = false;
+
+            // 检查是否还有更多
+            if (lazyLoadState.renderedCount >= items.length) {
+                if (lazyLoadState.loadMoreEl) {
+                    lazyLoadState.loadMoreEl.style.display = 'none';
+                }
+            }
+        }
 
         window.renderWorksGrid = function() {
             // 按图片数量从多到少排序
@@ -874,6 +962,10 @@
             searchInput.value = '';
             currentView = 'gallery';
             highlightNav('gallery');
+            // 清理懒加载
+            if (lazyLoadState.observer) {
+                lazyLoadState.observer.disconnect();
+            }
             saveViewState();
             renderGalleryView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1172,6 +1264,10 @@
 
         function onSearchChange() {
             currentSearch = searchInput.value;
+            // 清理懒加载
+            if (lazyLoadState.observer) {
+                lazyLoadState.observer.disconnect();
+            }
             saveViewState();
             if (currentView === 'gallery') renderGalleryView();
             else { currentView = 'gallery'; highlightNav('gallery'); renderGalleryView(); }
@@ -1179,6 +1275,10 @@
 
         function onSortChange() {
             currentSort = sortSelect.value;
+            // 清理懒加载
+            if (lazyLoadState.observer) {
+                lazyLoadState.observer.disconnect();
+            }
             saveViewState();
             if (currentView === 'gallery') renderGalleryView();
         }
