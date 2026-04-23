@@ -14,6 +14,7 @@ RUN npm ci --only=production
 # 复制源代码
 COPY src/ ./src/
 COPY public/ ./public/
+COPY samples/ ./samples/
 
 # 创建数据目录
 RUN mkdir -p /app/data /app/uploads/originals /app/uploads/thumbs /app/uploads/previews
