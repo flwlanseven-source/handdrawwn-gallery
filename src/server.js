@@ -35,6 +35,11 @@ app.use('/api/images', imagesRoutes);
 app.use('/uploads', express.static(join(__dirname, '../uploads')));
 app.use(express.static(join(__dirname, '../public')));
 
+// 处理 /uploads/ 文件 404（防止被 SPA fallback 吞掉）
+app.get('/uploads/*', (req, res) => {
+  res.status(404).json({ error: 'File not found' });
+});
+
 // SPA fallback
 app.get('*', (req, res) => {
   res.sendFile(join(__dirname, '../public/index.html'));
