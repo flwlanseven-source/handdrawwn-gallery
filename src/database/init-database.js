@@ -63,7 +63,7 @@ export function initDatabase() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS corrections (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      image_id INTEGER NOT NULL REFERENCES images(id),
+      image_id INTEGER NOT NULL REFERENCES images(id) ON DELETE CASCADE,
       field_name TEXT NOT NULL CHECK(field_name IN ('work', 'character')),
       ai_value TEXT,
       corrected_value TEXT,
