@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * 初始化 admin 账号 (admin / jayandjeff)
- * 如果 admin 已存在则跳过
+ * 初始化 admin 账号
+ * 通过 ADMIN_PASSWORD 环境变量设置密码（默认: admin）
  */
 
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { getDatabase } from '../src/database/connection.js';
 
 const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = 'jayandjeff';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin';
 
 const db = getDatabase();
 
@@ -28,5 +29,5 @@ if (existing) {
 }
 
 console.log(`Admin: ${ADMIN_USERNAME}`);
-console.log('Password: jayandjeff');
+console.log('Default password: admin (change via ADMIN_PASSWORD env var)');
 db.close();

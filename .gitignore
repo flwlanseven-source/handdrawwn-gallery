@@ -6,3 +6,4 @@ data/
 uploads/
 public/dist/
 .DS_Store
+.claude/

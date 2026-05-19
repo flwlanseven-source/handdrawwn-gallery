@@ -81,7 +81,7 @@ CREATE INDEX idx_images_phash ON images(phash);
 
 ```env
 # AI API Configuration
-AI_API_KEY=sk-8c5ea64199e144b39826c5bb7d7b084d
+AI_API_KEY=your-api-key-here
 AI_API_ENDPOINT=https://dashscope.aliyuncs.com/compatible-mode/v1
 AI_MODEL=qwen3.6-plus
 
