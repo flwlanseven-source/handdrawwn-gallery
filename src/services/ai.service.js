@@ -144,11 +144,10 @@ export class AIService {
    * 使用公网 URL 方式传递图片，节省 token（约 95% 图片输入 token）
    */
   static async identifyImage(imagePath, options = {}) {
+    const apiEndpoint = process.env.AI_TEMP_ENDPOINT || process.env.AI_API_ENDPOINT || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
     const apiKey = process.env.AI_API_KEY;
-    const apiEndpoint = process.env.AI_API_ENDPOINT || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
-    // 默认使用 qwen3.6-plus，错误时切换到 qwen3.5-plus
-    const primaryModel = process.env.AI_MODEL || 'qwen3.6-plus';
-    const fallbackModel = 'qwen3.5-plus';
+    const primaryModel = process.env.AI_TEMP_MODEL || process.env.AI_MODEL || 'qwen3.6-plus';
+    const fallbackModel = process.env.AI_MODEL || 'qwen3.5-plus';
 
     // 生成图片公网 URL（/uploads 目录公开访问）
     const imageUrl = this.generateTempUrl(imagePath);
@@ -162,15 +161,19 @@ export class AIService {
     let lastError = null;
 
     for (const model of modelsToTry) {
+      // Skip fallback if using temp API (only 1 model)
+      if (process.env.AI_TEMP_ENDPOINT && model === fallbackModel) continue;
       try {
         console.log(`[AI] Trying model: ${model}, URL: ${imageUrl}`);
 
+        const headers = { 'Content-Type': 'application/json' };
+        if (apiKey) {
+          headers['Authorization'] = `Bearer ${apiKey}`;
+        }
+
         const response = await fetch(`${apiEndpoint}/chat/completions`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
+          headers,
           body: JSON.stringify({
             model,
             messages: [
@@ -183,9 +186,7 @@ export class AIService {
               }
             ],
             max_tokens: 500,
-            temperature: 0.1,
-            // 关闭推理以节省 token（适用于 Qwen3.x 系列）
-            enable_thinking: false
+            temperature: 0.1
           }),
           signal: controller.signal
         });
