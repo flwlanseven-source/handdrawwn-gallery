@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import exif from 'exif-reader';
 import { KeywordsService } from './keywords.service.js';
+import { PhashService } from './phash.service.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const UPLOADS_DIR = join(__dirname, '../../uploads');
@@ -197,8 +198,8 @@ export class ImageService {
     // 写入数据库
     const db = getDatabase();
     const stmt = db.prepare(`
-      INSERT INTO images (user_id, title, file_path, thumb_path, preview_path, capture_date, gps_lat, gps_lon, city, ai_status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+      INSERT INTO images (user_id, title, file_path, thumb_path, preview_path, capture_date, gps_lat, gps_lon, city, ai_status, phash)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
     `);
 
     const result = stmt.run(
@@ -210,7 +211,8 @@ export class ImageService {
       captureDate,
       gpsLat,
       gpsLon,
-      location
+      location,
+      metadata.phash || null
     );
 
     return {
@@ -378,5 +380,10 @@ export class ImageService {
 
     // 删除数据库记录
     db.prepare('DELETE FROM images WHERE id = ?').run(imageId);
+  }
+
+  static findByPhash(phash) {
+    const db = getDatabase();
+    return db.prepare('SELECT id, file_path, work, character, phash FROM images WHERE phash IS NOT NULL').all();
   }
 }
